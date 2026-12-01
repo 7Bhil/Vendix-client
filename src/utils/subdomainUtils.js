@@ -15,6 +15,12 @@ export function getShopSubdomain(hostname = window.location.hostname) {
     }
   }
 
+  // Ignorer les domaines de plateformes d'hébergement (ex: "vendeur-ruby.vercel.app")
+  const platformSuffixes = [".vercel.app", ".netlify.app", ".onrender.com", ".pages.dev"];
+  if (platformSuffixes.some((suffix) => hostname.endsWith(suffix))) {
+    return null;
+  }
+
   // Domaine en production (ex: "dossou.vendix.com")
   const parts = hostname.split(".");
   // Un sous-domaine sur un domaine comme "vendix.com" a au moins 3 parties (ex: ["dossou", "vendix", "com"])
