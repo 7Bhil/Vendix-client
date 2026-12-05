@@ -358,7 +358,7 @@ export default function AppLayout({ children }) {
                     }}
                     className={`flex items-center gap-3.5 rounded-xl p-2.5 text-sm font-semibold transition-all duration-200 ${
                       active
-                        ? "bg-emerald-50/90 text-vendix-brand font-bold shadow-xs"
+                        ? "bg-slate-100 text-vendix-brand font-bold shadow-xs"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                     } active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vendix-brand`}
                   >
@@ -648,7 +648,7 @@ export default function AppLayout({ children }) {
                     to={item.path}
                     className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold transition ${
                       active
-                        ? "bg-emerald-50 text-vendix-brand ring-1 ring-emerald-200"
+                        ? "bg-slate-100 text-vendix-brand ring-1 ring-slate-200"
                         : "bg-slate-50 text-slate-700 hover:bg-slate-100"
                     }`}
                   >
@@ -685,7 +685,7 @@ export default function AppLayout({ children }) {
                 <div
                   className={`flex items-center justify-center rounded-2xl transition-all duration-300 ${
                     active
-                      ? "h-11 w-11 bg-vendix-brand text-white shadow-lg shadow-emerald-900/25 ring-4 ring-emerald-50"
+                      ? "h-11 w-11 bg-vendix-brand text-white shadow-lg shadow-slate-900/20 ring-4 ring-slate-100"
                       : "h-9 w-9 text-slate-400 hover:text-slate-600"
                   }`}
                 >
@@ -722,7 +722,7 @@ export default function AppLayout({ children }) {
               <div
                 className={`flex items-center justify-center rounded-2xl transition-all duration-300 ${
                   isSecondaryActive || isMobileMoreOpen
-                    ? "h-11 w-11 bg-vendix-brand text-white shadow-lg shadow-emerald-900/25 ring-4 ring-emerald-50"
+                    ? "h-11 w-11 bg-vendix-brand text-white shadow-lg shadow-slate-900/20 ring-4 ring-slate-100"
                     : "h-9 w-9 text-slate-400 hover:text-slate-600"
                 }`}
               >
