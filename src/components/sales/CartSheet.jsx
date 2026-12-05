@@ -125,7 +125,7 @@ export default function CartSheet({
                     <button
                       type="button"
                       onClick={() => onRemoveProduct(item.id)}
-                      className="p-1 text-slate-400 hover:text-red-600"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                       aria-label={`Supprimer ${item.name}`}
                     >
                       <Trash2 size={15} />
@@ -148,7 +148,7 @@ export default function CartSheet({
                         type="button"
                         onClick={() => onUpdateQuantity(item.id, Number(item.quantity) - 1)}
                         disabled={item.quantity <= 1}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                        className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vendix-brand"
                         aria-label="Diminuer la quantité"
                       >
                         <Minus size={13} />
@@ -164,13 +164,13 @@ export default function CartSheet({
                             onUpdateQuantity(item.id, val);
                           }
                         }}
-                        className="h-7 w-12 rounded-lg border border-slate-200 text-center text-xs font-bold text-slate-900 outline-none focus:border-vendix-brand focus:ring-1 focus:ring-vendix-brand"
+                        className="h-10 w-14 rounded-lg border border-slate-200 text-center text-sm font-bold text-slate-900 outline-none focus:border-vendix-brand focus:ring-1 focus:ring-vendix-brand"
                       />
 
                       <button
                         type="button"
                         onClick={() => onUpdateQuantity(item.id, Number(item.quantity) + 1)}
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 btn-press"
+                        className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 btn-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vendix-brand"
                         aria-label="Augmenter la quantité"
                       >
                         <Plus size={13} />
