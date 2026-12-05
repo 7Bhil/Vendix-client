@@ -66,7 +66,7 @@ export default function FeaturesSection() {
       title: "Carnet de crédit & Relances WhatsApp",
       description:
         "Historique immuable de chaque dette client. Un bouton direct ouvre WhatsApp avec un rappel courtois prérempli sans aucun frais SMS pour vous.",
-      bullets: ["Règle FIFO des remboursements", "Zéro frais SMS imposé", "Solde restant dû en direct"],
+      bullets: ["Les plus anciennes dettes sont payées en premier", "Zéro frais SMS imposé", "Solde restant dû en direct"],
     },
     {
       number: "03",

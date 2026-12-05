@@ -45,7 +45,7 @@ export default function CustomerListPage() {
       } catch (err) {
         if (isMounted) {
           console.error('Erreur chargement clients API:', err);
-          setError(err?.message || 'Erreur lors de la récupération des clients depuis le serveur.');
+          setError(err?.message || 'Impossible de charger la liste des clients. Vérifiez votre connexion.');
           setCustomers([]);
         }
       } finally {

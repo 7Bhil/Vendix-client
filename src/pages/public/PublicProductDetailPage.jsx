@@ -62,7 +62,7 @@ export default function PublicProductDetailPage() {
         }
       } catch (err) {
         if (!isMounted) return;
-        setError(err.status === 404 ? 'Produit introuvable' : 'Impossible de contacter le serveur.');
+        setError(err.status === 404 ? 'Produit introuvable' : 'Impossible de charger ce produit. Vérifiez votre connexion.');
         setProduct(null);
       } finally {
         if (isMounted) {

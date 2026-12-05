@@ -62,10 +62,10 @@ export default function OfflineSyncBadge({
   if (compact) {
     const hasAlert = !isOnline || pendingCount > 0;
     const label = !isOnline
-      ? `Hors-ligne${pendingCount > 0 ? ` (${pendingCount} en attente)` : ""}`
+      ? `Sans connexion${pendingCount > 0 ? ` (${pendingCount} en attente)` : ""}`
       : pendingCount > 0
-      ? `${pendingCount} vente(s) en attente de synchronisation`
-      : "En ligne et synchronisé";
+      ? `${pendingCount} vente(s) en attente d'envoi`
+      : "Connecté";
 
     return (
       <div className="flex justify-center" title={label} aria-label={label}>
@@ -98,7 +98,7 @@ export default function OfflineSyncBadge({
       >
         <CloudOff size={13} aria-hidden="true" />
         <span>
-          Hors-ligne{pendingCount > 0 ? ` • ${pendingCount} en attente` : ""}
+          Sans connexion{pendingCount > 0 ? ` • ${pendingCount} en attente` : ""}
         </span>
       </div>
     );
@@ -112,7 +112,7 @@ export default function OfflineSyncBadge({
     >
       <RefreshCw size={12} className="animate-spin" aria-hidden="true" />
       <span>
-        {pendingCount} vente{pendingCount > 1 ? "s" : ""} à synchroniser
+        {pendingCount} vente{pendingCount > 1 ? "s" : ""} à envoyer
       </span>
     </div>
   );

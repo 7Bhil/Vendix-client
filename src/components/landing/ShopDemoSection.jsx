@@ -54,7 +54,7 @@ export default function ShopDemoSection() {
             Une boutique en ligne à vos propres couleurs
           </h2>
           <p className="mt-4 text-base text-slate-600 sm:text-lg">
-            Vos clients accèdent à votre catalogue depuis leur navigateur sans créer de compte, consultent vos prix de gros et vous commandent directement sur WhatsApp.
+            Vos clients consultent votre catalogue directement sur leur téléphone sans créer de compte, voient vos prix de gros et vous commandent sur WhatsApp.
           </p>
         </div>
 

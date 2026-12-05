@@ -289,7 +289,7 @@ const handleConfirmPayment = async (payment) => {
   if (isPendingSync) {
     success(
       "Vente enregistrée sur l'appareil. Elle sera envoyée dès le retour de la connexion.",
-      "Vente en attente de synchronisation"
+      "Vente enregistrée, en attente d'envoi"
     );
   } else {
     success(

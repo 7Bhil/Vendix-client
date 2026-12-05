@@ -86,7 +86,7 @@ export default function PublicShopPage({ shopSlug: propSlug }) {
         setError(
           err.status === 404
             ? "Cette boutique est introuvable ou n'est plus accessible."
-            : "Impossible de contacter le serveur de la boutique."
+            : "Impossible d'ouvrir la boutique pour le moment. Vérifiez votre connexion."
         );
       } finally {
         if (!isCancelled) {

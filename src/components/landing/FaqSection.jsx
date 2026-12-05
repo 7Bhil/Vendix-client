@@ -11,7 +11,7 @@ const FAQS = [
   {
     question: "Puis-je enregistrer des ventes si la connexion Internet est coupée ?",
     answer:
-      "Absolument. Vendix est une PWA (Progressive Web App) conçue pour fonctionner hors-ligne. Vos tickets de caisse sont enregistrés localement sur votre téléphone et se synchronisent automatiquement dès que le réseau revient.",
+      "Oui. Vendix continue de fonctionner même sans internet. Vos ventes sont gardées en sécurité sur votre téléphone et envoyées automatiquement dès que la connexion revient.",
   },
   {
     question: "Que se passe-t-il si je vends un article qui affiche zéro en stock ?",

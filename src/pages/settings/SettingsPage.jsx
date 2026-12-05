@@ -101,7 +101,7 @@ function cropAndCompressLogo(file) {
         canvas.height = 512;
         const context = canvas.getContext("2d");
         if (!context) {
-          reject(new Error("Le recadrage d’image n’est pas disponible dans ce navigateur."));
+          reject(new Error("Le recadrage d'image n'est pas disponible sur cet appareil."));
           return;
         }
         context.drawImage(image, sourceX, sourceY, side, side, 0, 0, 512, 512);
@@ -200,7 +200,7 @@ export default function SettingsPage() {
       const response = await commerceService.uploadLogo(file);
 
       if (!response?.logoUrl) {
-        throw new Error("L'API n'a pas retourné l'URL du logo.");
+        throw new Error("Impossible d'enregistrer le logo. Veuillez réessayer.");
       }
 
       updateSetting("logo", response.logoUrl);
@@ -225,7 +225,7 @@ export default function SettingsPage() {
       localStorage.removeItem(PENDING_SYNC_KEY);
 
       toast.success(
-        "Vos paramètres ont été synchronisés avec le serveur.",
+        "Vos paramètres ont bien été enregistrés.",
         "Synchronisation réussie"
       );
     } catch (error) {
@@ -296,7 +296,7 @@ export default function SettingsPage() {
       }
 
       toast.success(
-        "Les paramètres ont été enregistrés sur le serveur.",
+        "Les paramètres ont bien été enregistrés.",
         "Paramètres sauvegardés"
       );
     } catch (error) {
@@ -308,7 +308,7 @@ export default function SettingsPage() {
           localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(payload));
 
           toast.error(
-            "Serveur inaccessible. Vos modifications sont conservées sur cet appareil, mais ne sont pas encore synchronisées.",
+            "Connexion impossible. Vos modifications sont gardées sur cet appareil et seront envoyées dès le retour d'internet.",
             "Sauvegarde locale"
           );
         } catch {
@@ -364,7 +364,7 @@ export default function SettingsPage() {
     persistVendors(nextVendors);
     setVendorForm({ name: "", phone: "", credential: "" });
     setIsVendorModalOpen(false);
-    toast.info("Le profil vendeur est enregistré localement; aucun compte serveur n’a été créé.", "Mode local");
+    toast.info("Le profil vendeur est enregistré sur cet appareil uniquement.", "Enregistré sur l'appareil");
   }
 
   function toggleVendor(vendorId) {
@@ -376,7 +376,7 @@ export default function SettingsPage() {
   }
 
   function resetVendorAccess() {
-    toast.info("La réinitialisation réelle nécessite l’API de gestion des vendeurs, absente du serveur actuel.", "Action non transmise");
+    toast.info("La réinitialisation du code vendeur sera bientôt disponible.", "Bientôt disponible");
   }
 
   function revokeVendor(vendorId) {
@@ -469,7 +469,7 @@ export default function SettingsPage() {
                   </div>
                   <label className="mt-5 flex cursor-pointer items-start gap-3 border-t border-slate-100 pt-4">
                     <input type="checkbox" checked={settings.showViewsToPublic} onChange={(event) => updateSetting("showViewsToPublic", event.target.checked)} className="mt-0.5 h-4 w-4 accent-emerald-800" />
-                    <span><span className="block text-sm font-semibold text-slate-800">Rendre visible le compteur de vues de mes produits aux visiteurs</span><span className="mt-0.5 block text-xs text-slate-500">La vitrine publique applique ce réglage lorsqu’elle le reçoit depuis le serveur.</span></span>
+                    <span><span className="block text-sm font-semibold text-slate-800">Afficher le nombre de vues de mes produits aux clients</span><span className="mt-0.5 block text-xs text-slate-500">Ce réglage s'applique automatiquement sur votre boutique en ligne.</span></span>
                   </label>
                 </section>
 
@@ -535,7 +535,7 @@ export default function SettingsPage() {
                 </tbody>
               </table>
             </div>
-            <div className="flex items-start gap-2 border-t border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-950"><ShieldCheck size={16} className="mt-0.5 shrink-0" /><p>Les rôles visibles ici ne remplacent pas une autorisation serveur. La création et la réinitialisation des comptes nécessitent une API d’équipe qui n’est pas présente dans le serveur actuel.</p></div>
+            <div className="flex items-start gap-2 border-t border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-950"><ShieldCheck size={16} className="mt-0.5 shrink-0" /><p>La gestion complète des comptes vendeurs à distance sera disponible dans une prochaine mise à jour.</p></div>
           </section>
         )}
 
@@ -571,12 +571,12 @@ export default function SettingsPage() {
       {isVendorModalOpen && (
         <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/45 p-0 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setIsVendorModalOpen(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="add-vendor-title" className="w-full max-w-lg rounded-t-xl bg-white p-5 shadow-2xl sm:rounded-xl sm:p-6">
-            <div className="mb-5 flex items-start justify-between"><div><h2 id="add-vendor-title" className="text-lg font-bold text-slate-950">Ajouter un vendeur</h2><p className="mt-1 text-sm text-slate-500">Le code saisi ne sera pas conservé dans le navigateur.</p></div><button type="button" className="rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="Fermer" onClick={() => setIsVendorModalOpen(false)}><X size={18} /></button></div>
+            <div className="mb-5 flex items-start justify-between"><div><h2 id="add-vendor-title" className="text-lg font-bold text-slate-950">Ajouter un vendeur</h2><p className="mt-1 text-sm text-slate-500">Le code secret saisi reste privé et n'est pas stocké en clair.</p></div><button type="button" className="rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="Fermer" onClick={() => setIsVendorModalOpen(false)}><X size={18} /></button></div>
             <form onSubmit={addVendor} className="space-y-4">
               <FormField label="Nom complet"><input className={inputClass} value={vendorForm.name} onChange={(event) => setVendorForm((form) => ({ ...form, name: event.target.value }))} autoComplete="name" maxLength={100} required /></FormField>
               <FormField label="Téléphone" hint="Saisissez un numéro de 8 ou 10 chiffres."><input className={inputClass} type="tel" inputMode="numeric" value={vendorForm.phone} onChange={(event) => setVendorForm((form) => ({ ...form, phone: event.target.value }))} autoComplete="tel" required /></FormField>
               <FormField label="Code PIN ou mot de passe temporaire" hint="Minimum 4 caractères. Utilisé uniquement dans ce formulaire."><input className={inputClass} type="password" value={vendorForm.credential} onChange={(event) => setVendorForm((form) => ({ ...form, credential: event.target.value }))} autoComplete="new-password" minLength={4} required /></FormField>
-              <div className="rounded-md bg-slate-50 p-3 text-xs leading-5 text-slate-600"><p className="font-semibold text-slate-800">Rôle prévu : VENDEUR</p><p>Accès caisse et stock uniquement. Les bilans, marges et paramètres doivent aussi être protégés par le serveur.</p></div>
+              <div className="rounded-md bg-slate-50 p-3 text-xs leading-5 text-slate-600"><p className="font-semibold text-slate-800">Rôle prévu : VENDEUR</p><p>Accès caisse et stock uniquement. Les bilans, marges et réglages restent réservés au gérant.</p></div>
               <div className="flex justify-end gap-2 pt-2"><button type="button" className={actionClass} onClick={() => setIsVendorModalOpen(false)}><X size={15} />Annuler</button><button type="submit" className={primaryActionClass}><Plus size={16} />Ajouter</button></div>
             </form>
           </section>

@@ -114,7 +114,7 @@ export default function ReportsPage() {
         const expenseTotal = expenses?.summary?.total_amount ?? expenses?.total_amount;
 
         if (!Array.isArray(sales?.top_products)) {
-          throw new Error('La liste des meilleures ventes reçue du serveur est invalide.');
+          throw new Error('Impossible de charger la liste des meilleures ventes.');
         }
 
         const grossProfit = parseAmount(sales.gross_profit, 'marge brute');

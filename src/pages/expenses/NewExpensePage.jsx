@@ -328,7 +328,7 @@ export default function NewExpensePage() {
       console.error("Erreur d'enregistrement local :", storageError);
 
       setError(
-        "Impossible d'enregistrer cette dépense en mémoire locale. Réessayez avec une photo plus légère."
+        "Impossible d'enregistrer cette dépense. Essayez avec une photo plus petite."
       );
     } finally {
       setIsSubmitting(false);
