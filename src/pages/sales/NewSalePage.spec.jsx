@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import NewSalePage from './NewSalePage';
 import { ToastProvider } from '../../context/ToastContext';
@@ -55,9 +55,10 @@ describe('NewSalePage - Panier & Caisse POS', () => {
       </MemoryRouter>
     );
 
-    // Clic sur Valider / Encaisser (ou déclenchement paiement)
-    const checkoutBtns = screen.getAllByRole('button', { name: /encaisser/i });
-    fireEvent.click(checkoutBtns[0]);
+    // Ouvrir le panier mobile puis lancer l'encaissement depuis son contenu.
+    fireEvent.click(screen.getByRole('button', { name: /voir le panier/i }));
+    const mobileCart = screen.getByRole('dialog', { name: /panier en cours/i });
+    fireEvent.click(within(mobileCart).getByRole('button', { name: /encaisser la vente/i }));
 
     // Dans PaymentModal, sélectionner Mobile Money
     const momoBtn = screen.getByText(/mobile money/i);
