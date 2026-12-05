@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Minus, Plus, Trash2, ShoppingBasket, Sparkles, Tag, Check } from "lucide-react";
 import { getProductTierPrice, getTierLabel } from "../../utils/pricingUtils";
 import MoneyDisplay from "../ui/MoneyDisplay";
@@ -15,6 +15,7 @@ export default function CartSheet({
   discount = 0,
   onUpdateDiscount,
 }) {
+  const negotiatedInputId = useId();
   const [confirmClear, setConfirmClear] = useState(false);
   const [isEditingDiscount, setIsEditingDiscount] = useState(false);
   const [negotiatedAmountInput, setNegotiatedAmountInput] = useState("");
@@ -232,7 +233,7 @@ export default function CartSheet({
             {isEditingDiscount && (
               <form onSubmit={handleApplyNegotiatedTotal} className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="negotiatedInput" className="text-[11px] font-bold text-amber-900">
+                  <label htmlFor={negotiatedInputId} className="text-[11px] font-bold text-amber-900">
                     Montant total convenu avec le client :
                   </label>
                   <button
@@ -245,7 +246,7 @@ export default function CartSheet({
                 </div>
                 <div className="flex gap-2">
                   <input
-                    id="negotiatedInput"
+                    id={negotiatedInputId}
                     type="number"
                     min="0"
                     max={rawTotalAmount}
