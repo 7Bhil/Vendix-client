@@ -133,7 +133,12 @@ export default function AppLayout({ children }) {
     let isMounted = true;
     commerceService
       .getCommerce()
-      .then((data) => {
+      .then((response) => {
+        const data =
+          response?.commerce ??
+          response?.data?.commerce ??
+          response?.data ??
+          response;
         if (isMounted && data) {
           setCommerceInfo(data);
         }
