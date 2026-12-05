@@ -3,13 +3,11 @@ import {
   Banknote,
   Building2,
   CircleDollarSign,
-  Package,
-  PackagePlus,
+  Eye,
   Plus,
   RefreshCw,
   ShoppingBag,
   TrendingUp,
-  UserPlus,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -17,6 +15,7 @@ import StatCard from "../../components/dashboard/StatCard";
 import LowStockAlertBanner from "../../components/dashboard/LowStockAlertBanner";
 import RecentTransactionsList from "../../components/dashboard/RecentTransactionsList";
 import OfflineSyncBadge from "../../components/dashboard/OfflineSyncBadge";
+import { commerceService } from "../../api/services";
 
 const PERIODS = [
   { id: "day", label: "Jour" },
@@ -86,19 +85,31 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const [selectedPeriod, setSelectedPeriod] = useState("day");
   const [dashboardData, setDashboardData] = useState(initialDashboardData);
+  const [shopViews, setShopViews] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [refreshSuccess, setRefreshSuccess] = useState(false);
   const [isOnline, setIsOnline] = useState(
     () => typeof navigator === "undefined" || navigator.onLine,
   );
 
   useEffect(() => {
+    let isMounted = true;
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
 
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
+
+    commerceService
+      .getSettings()
+      .then((settings) => {
+        if (isMounted && settings) {
+          setShopViews(Number(settings.viewsCount ?? settings.views_count ?? 0));
+        }
+      })
+      .catch(() => {
+        // Ignoré si hors-ligne
+      });
 
     const timer = window.setTimeout(() => {
       try {
@@ -115,6 +126,7 @@ export default function DashboardPage() {
     }, 500);
 
     return () => {
+      isMounted = false;
       window.clearTimeout(timer);
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
@@ -124,7 +136,6 @@ export default function DashboardPage() {
   function reloadDashboard() {
     setLoading(true);
     setError(false);
-    setRefreshSuccess(false);
 
     try {
       const savedData = localStorage.getItem("vendix-dashboard-data");
@@ -133,7 +144,6 @@ export default function DashboardPage() {
         : initialDashboardData;
 
       setDashboardData(nextData);
-      setRefreshSuccess(true);
     } catch {
       setError(true);
     } finally {
@@ -181,6 +191,12 @@ export default function DashboardPage() {
       value: formatCurrency(dashboardData.estimatedProfit),
       icon: TrendingUp,
       description: "Marge et résultat net estimé",
+    },
+    {
+      title: "Visites boutique",
+      value: `${shopViews.toLocaleString("fr-FR")} vue${shopViews > 1 ? "s" : ""}`,
+      icon: Eye,
+      description: "Nombre de consultations de votre boutique en ligne",
     },
   ];
 

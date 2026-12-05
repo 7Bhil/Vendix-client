@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Edit3, AlertTriangle, Package } from 'lucide-react';
+import { Edit3, AlertTriangle, Package, Eye } from 'lucide-react';
 
 const formatPrice = (price) =>
   new Intl.NumberFormat('fr-FR').format(Number(price) || 0) + ' FCFA';
@@ -11,6 +11,7 @@ export default function ProductCard({ product }) {
   const alertThreshold = Number(product.alertThreshold) || 0;
   const costPrice = Number(product.costPrice) || 0;
   const salePrice = Number(product.salePrice) || 0;
+  const viewsCount = Number(product.views_count ?? product.viewsCount ?? 0);
 
   const getStockBadge = () => {
     if (currentStock <= 0) {
@@ -83,7 +84,14 @@ export default function ProductCard({ product }) {
         )}
       </div>
 
-      <div className="mt-3 flex items-center justify-end border-t border-slate-100 pt-2.5">
+      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+          <Eye size={13} className="text-slate-400" />
+          <span>
+            {viewsCount.toLocaleString('fr-FR')} vue{viewsCount > 1 ? 's' : ''}
+          </span>
+        </span>
+
         <button
           type="button"
           onClick={() => navigate(`/app/products/${product.id}/modifier`)}
