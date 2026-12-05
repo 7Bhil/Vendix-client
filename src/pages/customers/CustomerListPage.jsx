@@ -124,13 +124,6 @@ export default function CustomerListPage() {
         </Link>
       </div>
 
-      {error && (
-        <div className="flex items-center gap-2 rounded-xl bg-amber-50 p-2.5 text-xs font-semibold text-amber-800 border border-amber-200">
-          <AlertCircle size={14} />
-          <span>{error}</span>
-        </div>
-      )}
-
       {/* Barre de recherche unique et discrète */}
       <div className="relative">
         <Search
