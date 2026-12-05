@@ -148,6 +148,22 @@ export default function AppLayout({ children }) {
           response;
         if (isMounted && data) {
           setCommerceInfo(data);
+          try {
+            const existing = JSON.parse(localStorage.getItem("vendix_shop_settings") || "{}");
+            localStorage.setItem(
+              "vendix_shop_settings",
+              JSON.stringify({
+                ...existing,
+                name: data.name ?? existing.name,
+                slug: data.slug ?? existing.slug,
+                primaryColor: data.primaryColor ?? data.primary_color ?? existing.primaryColor,
+                secondaryColor:
+                  data.secondaryColor ?? data.secondary_color ?? existing.secondaryColor,
+              }),
+            );
+          } catch {
+            // Ignoré si stockage indisponible
+          }
         }
       })
       .catch(() => {
