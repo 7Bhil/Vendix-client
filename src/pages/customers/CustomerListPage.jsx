@@ -22,6 +22,7 @@ export default function CustomerListPage() {
   const [filterMode, setFilterMode] = useState('ALL'); // 'ALL' | 'DEBTORS' | 'UP_TO_DATE'
   const [sortBy, setSortBy] = useState('DEBT_DESC'); // 'DEBT_DESC' | 'NAME_ASC' | 'DEBT_ASC'
   const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
@@ -64,7 +65,7 @@ export default function CustomerListPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const debtors = customers.filter((customer) => (customer.currentDebt || 0) > 0);
   const totalDebt = debtors.reduce((total, customer) => total + (customer.currentDebt || 0), 0);
@@ -203,6 +204,18 @@ export default function CustomerListPage() {
         {isLoading ? (
           <div className="p-8 text-center text-xs text-slate-400">
             Chargement...
+          </div>
+        ) : error ? (
+          <div className="p-6 text-center" role="alert">
+            <p className="text-sm font-semibold text-slate-700">Les clients n'ont pas pu être chargés.</p>
+            <p className="mt-1 text-xs text-slate-500">Vérifiez votre connexion puis réessayez.</p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((value) => value + 1)}
+              className="mt-3 min-h-11 rounded-xl bg-vendix-brand px-4 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vendix-brand focus-visible:ring-offset-2"
+            >
+              Réessayer
+            </button>
           </div>
         ) : filteredCustomers.length === 0 ? (
           <div className="p-8 text-center">
