@@ -352,7 +352,7 @@ export default function CashClosurePage({ reportsOnly = false }) {
         </label>
       </section>
 
-      <section aria-label={`Statistiques du ${dateLabel}`} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <section aria-label={`Statistiques du ${dateLabel}`} className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-5">
         <MetricCard
           icon={Wallet}
           label="Ventes réalisées"
@@ -377,12 +377,14 @@ export default function CashClosurePage({ reportsOnly = false }) {
           value={formatPrice(effectiveCashExpenses)}
           tone="red"
         />
-        <MetricCard
-          icon={Lock}
-          label="Solde théorique caisse"
-          value={formatPrice(theoreticalCash)}
-          tone="blue"
-        />
+        <div className="col-span-2 xl:col-span-1">
+          <MetricCard
+            icon={Lock}
+            label="Solde théorique caisse"
+            value={formatPrice(theoreticalCash)}
+            tone="blue"
+          />
+        </div>
       </section>
 
       {!isReportsRoute && (
