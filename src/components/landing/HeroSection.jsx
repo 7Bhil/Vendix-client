@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   CheckCircle2,
@@ -12,10 +11,6 @@ import {
   Minus,
   Store,
   ShoppingBag,
-  Bell,
-  Sparkles,
-  Printer,
-  ChevronRight,
   TrendingUp,
   Receipt,
 } from "lucide-react";
@@ -31,22 +26,32 @@ const formatFCFA = (amount) =>
 
 export default function HeroSection() {
   const navigate = useNavigate();
-  const containerRef = useRef(null);
-  const headlineRef = useRef(null);
-  const subtitleRef = useRef(null);
-  const interactiveInputRef = useRef(null);
-  const highlightsRef = useRef(null);
-  const phoneWrapperRef = useRef(null);
-  const floatingNotifRef = useRef(null);
-  const floatingOfflineRef = useRef(null);
-  const floatingStatsRef = useRef(null);
+  const cashTimerRef = useRef(null);
 
   const [shopNameInput, setShopNameInput] = useState("");
   const [activeTab, setActiveTab] = useState("pos"); // 'pos' | 'shop'
   const [items, setItems] = useState(DEMO_ITEMS);
   const [isCashCompleted, setIsCashCompleted] = useState(false);
 
-  // Génération dynamique du slug en direct comme sur selo.ci
+  useEffect(() => {
+    return () => {
+      if (cashTimerRef.current) {
+        window.clearTimeout(cashTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerCashDemo = () => {
+    setIsCashCompleted(true);
+    if (cashTimerRef.current) {
+      window.clearTimeout(cashTimerRef.current);
+    }
+    cashTimerRef.current = window.setTimeout(() => {
+      setIsCashCompleted(false);
+    }, 2500);
+  };
+
+  // Génération dynamique du slug en direct
   const cleanSlug = shopNameInput
     .toLowerCase()
     .trim()
@@ -73,102 +78,8 @@ export default function HeroSection() {
 
   const totalAmount = items.reduce((sum, it) => sum + it.price * it.qty, 0);
 
-  // Animations GSAP fluides d'entrée
-  useGSAP(
-    () => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-      tl.from(headlineRef.current, {
-        y: 28,
-        opacity: 0,
-        duration: 0.8,
-      })
-        .from(
-          subtitleRef.current,
-          {
-            y: 20,
-            opacity: 0,
-            duration: 0.6,
-          },
-          "-=0.45"
-        )
-        .from(
-          interactiveInputRef.current,
-          {
-            y: 18,
-            opacity: 0,
-            duration: 0.5,
-          },
-          "-=0.3"
-        )
-        .from(
-          highlightsRef.current?.children || [],
-          {
-            y: 14,
-            opacity: 0,
-            duration: 0.45,
-            stagger: 0.08,
-          },
-          "-=0.25"
-        )
-        .from(
-          phoneWrapperRef.current,
-          {
-            y: 40,
-            opacity: 0,
-            scale: 0.94,
-            duration: 0.9,
-            ease: "back.out(1.2)",
-          },
-          "-=0.6"
-        )
-        .from(
-          [floatingNotifRef.current, floatingOfflineRef.current, floatingStatsRef.current],
-          {
-            y: 20,
-            opacity: 0,
-            scale: 0.85,
-            duration: 0.6,
-            stagger: 0.15,
-            ease: "back.out(1.5)",
-          },
-          "-=0.4"
-        );
-
-      // Micro-animation flottante continue pour le téléphone
-      gsap.to(phoneWrapperRef.current, {
-        y: -10,
-        duration: 3.5,
-        ease: "sine.inOut",
-        yoyo: true,
-        repeat: -1,
-      });
-
-      // Flottement subtil des badges
-      gsap.to(floatingNotifRef.current, {
-        y: -6,
-        duration: 2.8,
-        ease: "sine.inOut",
-        yoyo: true,
-        repeat: -1,
-        delay: 0.2,
-      });
-
-      gsap.to(floatingOfflineRef.current, {
-        y: 8,
-        duration: 3.2,
-        ease: "sine.inOut",
-        yoyo: true,
-        repeat: -1,
-        delay: 0.5,
-      });
-    },
-    { scope: containerRef }
-  );
-
   return (
     <section
-      ref={containerRef}
       className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-slate-50 via-white to-slate-50/50 pt-8 pb-16 lg:pt-14 lg:pb-24"
     >
       {/* Motifs de fond techniques & élégants */}
@@ -185,37 +96,36 @@ export default function HeroSection() {
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
           {/* Colonne gauche : Promesse, Générateur d'URL instantané et Bénéfices */}
           <div className="lg:col-span-7 lg:pr-4">
-            {/* Tag Marchand Cotonou / Afrique de l'Ouest */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-3.5 py-1 text-xs font-semibold text-emerald-800 backdrop-blur-sm">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
-              <span>La solution des grossistes et commerçants d&apos;Afrique de l&apos;Ouest</span>
-            </div>
-
             {/* H1 percutant et lisible */}
-            <h1
-              ref={headlineRef}
-              className="mt-5 text-3xl font-extrabold tracking-tight text-vendix-ink sm:text-5xl lg:text-[3.25rem] sm:leading-[1.12]"
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="text-3xl font-extrabold tracking-tight text-vendix-ink sm:text-5xl lg:text-[3.25rem] sm:leading-[1.12]"
             >
-              Fini le cahier. Encaisser, gérer et vendre sur WhatsApp{" "}
-              <span className="bg-gradient-to-r from-emerald-600 to-teal-700 bg-clip-text text-transparent">
-                en 10 secondes.
+              Pilotez vos ventes, vos stocks et votre boutique WhatsApp{" "}
+              <span className="text-vendix-brand">
+                depuis un seul outil.
               </span>
-            </h1>
+            </motion.h1>
 
             {/* Sous-titre rassurant */}
-            <p
-              ref={subtitleRef}
-              className="mt-4 text-base text-slate-600 sm:text-lg max-w-2xl leading-relaxed"
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-3 text-base text-slate-600 sm:text-lg max-w-2xl leading-relaxed"
             >
-              Vendix combine une <strong>caisse mobile ultra-rapide</strong> fonctionnant même en
-              coupure réseau, un suivi strict des crédits clients et votre{" "}
-              <strong>vitrine en ligne interactive</strong> créée instantanément.
-            </p>
+              Encaissez en quelques secondes même hors-ligne, suivez vos crédits clients sans erreur
+              et partagez votre catalogue en ligne dès aujourd&apos;hui.
+            </motion.p>
 
-            {/* Expérience Interactive : Créateur de boutique en direct (style Selo moderne) */}
-            <div
-              ref={interactiveInputRef}
-              className="mt-8 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 transition hover:border-slate-300"
+            {/* Expérience Interactive : Créateur de boutique en direct */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 transition-colors hover:border-slate-300"
             >
               <form onSubmit={handleCreateSubmit} className="space-y-3">
                 <label
@@ -257,12 +167,14 @@ export default function HeroSection() {
                   </span>
                 </div>
               </form>
-            </div>
+            </motion.div>
 
             {/* Réassurance & Arguments clés */}
-            <div
-              ref={highlightsRef}
-              className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3 pt-4 border-t border-slate-200/80"
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3 pt-4 border-t border-slate-200/80"
             >
               <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-700">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
@@ -275,7 +187,7 @@ export default function HeroSection() {
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
                   <WifiOff size={16} />
                 </div>
-                <span>Ventes hors-ligne garanties</span>
+                <span>Fonctionne même sans internet</span>
               </div>
 
               <div className="flex items-center gap-2.5 text-xs font-semibold text-slate-700">
@@ -284,14 +196,19 @@ export default function HeroSection() {
                 </div>
                 <span>Zéro ordinateur requis</span>
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* Colonne droite : Smartphone 3D Réaliste & Démonstrateur Interactif */}
           <div className="relative lg:col-span-5 flex justify-center">
             {/* Badge flottant 1 : Vente en direct (WhatsApp) */}
-            <div
-              ref={floatingNotifRef}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: [0, -6, 0] }}
+              transition={{
+                opacity: { duration: 0.5, delay: 0.3 },
+                y: { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.3 },
+              }}
               className="absolute -top-4 -left-4 z-20 hidden sm:flex items-center gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-500 text-white shadow-sm">
@@ -301,23 +218,30 @@ export default function HeroSection() {
                 <p className="text-[11px] font-semibold text-slate-500">Commande WhatsApp</p>
                 <p className="text-xs font-bold text-slate-900">+27 500 FCFA reçus</p>
               </div>
-            </div>
+            </motion.div>
 
             {/* Badge flottant 2 : Mode Hors-ligne Actif */}
-            <div
-              ref={floatingOfflineRef}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: [0, 6, 0] }}
+              transition={{
+                opacity: { duration: 0.5, delay: 0.4 },
+                y: { duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 },
+              }}
               className="absolute -bottom-6 -left-6 z-20 hidden sm:flex items-center gap-2.5 rounded-2xl border border-blue-200 bg-blue-50/95 px-3.5 py-2.5 shadow-md backdrop-blur-md"
             >
               <span className="flex h-2.5 w-2.5 rounded-full bg-blue-600 animate-ping" />
               <div className="text-left text-xs">
-                <p className="font-bold text-blue-900">Mode Hors-ligne Actif</p>
+                <p className="font-bold text-blue-900">Fonctionne sans internet</p>
                 <p className="text-[11px] text-blue-700">3 ventes enregistrées sans réseau</p>
               </div>
-            </div>
+            </motion.div>
 
             {/* Châssis de Smartphone Haute Définition */}
-            <div
-              ref={phoneWrapperRef}
+            <motion.div
+              initial={{ opacity: 0, y: 28, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
               className="relative w-full max-w-[340px] rounded-[44px] border-[10px] border-slate-900 bg-slate-900 shadow-2xl ring-1 ring-slate-800"
             >
               {/* Dynamic Island / Encoche caméra */}
@@ -331,8 +255,8 @@ export default function HeroSection() {
                 <div className="flex items-center justify-between px-6 pt-3 pb-2 text-[11px] font-bold text-slate-800">
                   <span>09:41</span>
                   <div className="flex items-center gap-1.5">
-                    <WifiOff size={12} className="text-emerald-700" />
-                    <span>4G</span>
+                    <WifiOff size={12} className="text-amber-600" />
+                    <span className="text-amber-700">Sans réseau</span>
                     <div className="h-2.5 w-5 rounded border border-slate-700 p-0.5">
                       <div className="h-full w-full rounded-sm bg-slate-800" />
                     </div>
@@ -453,10 +377,7 @@ export default function HeroSection() {
                           <div className="mt-3 grid grid-cols-2 gap-2">
                             <button
                               type="button"
-                              onClick={() => {
-                                setIsCashCompleted(true);
-                                setTimeout(() => setIsCashCompleted(false), 2500);
-                              }}
+                              onClick={triggerCashDemo}
                               className="flex h-9 items-center justify-center gap-1.5 rounded-xl bg-vendix-brand text-[11px] font-bold text-white shadow-xs transition hover:bg-vendix-brand-dark"
                             >
                               <Receipt size={13} />
@@ -465,10 +386,7 @@ export default function HeroSection() {
 
                             <button
                               type="button"
-                              onClick={() => {
-                                setIsCashCompleted(true);
-                                setTimeout(() => setIsCashCompleted(false), 2500);
-                              }}
+                              onClick={triggerCashDemo}
                               className="flex h-9 items-center justify-center rounded-xl border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-800 transition hover:bg-amber-100"
                             >
                               Noter à crédit
@@ -523,21 +441,33 @@ export default function HeroSection() {
 
                 {/* Barre de navigation basse dans le smartphone */}
                 <div className="border-t border-slate-100 bg-white py-2 px-6 flex items-center justify-around text-slate-400">
-                  <span className="flex flex-col items-center text-emerald-700 font-bold text-[9px]">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("pos")}
+                    className={`flex flex-col items-center text-[9px] transition ${
+                      activeTab === "pos" ? "text-emerald-700 font-bold" : "hover:text-slate-600"
+                    }`}
+                  >
                     <ShoppingBag size={16} />
                     Caisse
-                  </span>
-                  <span className="flex flex-col items-center text-[9px]">
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("shop")}
+                    className={`flex flex-col items-center text-[9px] transition ${
+                      activeTab === "shop" ? "text-emerald-700 font-bold" : "hover:text-slate-600"
+                    }`}
+                  >
                     <Store size={16} />
                     Vitrine
-                  </span>
+                  </button>
                   <span className="flex flex-col items-center text-[9px]">
                     <TrendingUp size={16} />
                     Bénéfices
                   </span>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>
