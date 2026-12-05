@@ -101,7 +101,7 @@ export default function DashboardPage() {
     window.addEventListener("offline", handleOffline);
 
     commerceService
-      .getSettings()
+      .getCommerce()
       .then((settings) => {
         if (isMounted && settings) {
           setShopViews(Number(settings.viewsCount ?? settings.views_count ?? 0));
