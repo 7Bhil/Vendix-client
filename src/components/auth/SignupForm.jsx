@@ -123,7 +123,7 @@ export default function SignupForm() {
     } catch (err) {
       console.error("Échec de l'inscription API :", err);
       setErrors({
-        form: err?.message || "Impossible de créer le compte. Vérifiez que le serveur est bien démarré ou que ce numéro n'est pas déjà enregistré.",
+        form: err?.message || "Impossible de créer le compte. Vérifiez votre connexion internet ou si ce numéro n'est pas déjà utilisé.",
       })
     } finally {
       setIsSubmitting(false)

@@ -56,7 +56,7 @@ export default function DailyReportCard({
       await navigator.clipboard.writeText(shareText);
       setShareMessage("Rapport copié dans le presse-papiers.");
     } catch {
-      setShareMessage("Le partage n’est pas disponible dans ce navigateur.");
+      setShareMessage("Le partage n'est pas disponible sur cet appareil.");
     }
   };
 

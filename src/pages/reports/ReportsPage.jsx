@@ -114,7 +114,7 @@ export default function ReportsPage() {
         const expenseTotal = expenses?.summary?.total_amount ?? expenses?.total_amount;
 
         if (!Array.isArray(sales?.top_products)) {
-          throw new Error('La liste des meilleures ventes reçue du serveur est invalide.');
+          throw new Error('Impossible de charger la liste des meilleures ventes.');
         }
 
         const grossProfit = parseAmount(sales.gross_profit, 'marge brute');
@@ -175,23 +175,23 @@ export default function ReportsPage() {
   ];
 
   return (
-    <div className="space-y-6 p-4 sm:p-6 lg:p-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-4 sm:space-y-6 p-3.5 sm:p-6 lg:p-8 max-w-6xl mx-auto">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-vendix-brand">
             Pilotage financier
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Rapports & rentabilité
+          <h1 className="mt-1 text-xl font-black tracking-tight text-slate-900 sm:text-3xl">
+            Rapports &amp; rentabilité
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Chiffre d'affaires, coût des ventes et résultat après dépenses.
+          <p className="mt-0.5 text-xs sm:text-sm text-slate-500">
+            Chiffre d&apos;affaires, coût des ventes et résultat après dépenses.
           </p>
         </div>
         <div
           role="group"
           aria-label="Période du rapport"
-          className="inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1"
+          className="grid grid-cols-3 sm:inline-flex gap-1 rounded-xl border border-slate-200 bg-white p-1"
         >
           {PERIODS.map((period) => (
             <button
@@ -199,7 +199,7 @@ export default function ReportsPage() {
               type="button"
               onClick={() => setSelectedPeriod(period.id)}
               aria-pressed={selectedPeriod === period.id}
-              className={`min-h-11 rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vendix-brand ${
+              className={`min-h-10 rounded-lg px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vendix-brand ${
                 selectedPeriod === period.id
                   ? 'bg-vendix-brand text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -214,10 +214,12 @@ export default function ReportsPage() {
       <section
         aria-label="Indicateurs financiers"
         aria-busy={loading}
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5"
+        className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-5"
       >
-        {metrics.map((metric) => (
-          <MetricCard key={metric.label} {...metric} loading={loading} />
+        {metrics.map((metric, idx) => (
+          <div key={metric.label} className={idx === metrics.length - 1 ? 'col-span-2 xl:col-span-1' : ''}>
+            <MetricCard {...metric} loading={loading} />
+          </div>
         ))}
       </section>
 

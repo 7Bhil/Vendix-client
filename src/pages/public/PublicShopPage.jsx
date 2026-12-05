@@ -20,6 +20,20 @@ import { publicShopService } from "../../api/services.js";
 const formatPrice = (price) =>
   new Intl.NumberFormat("fr-FR").format(Number(price) || 0) + " FCFA";
 
+function getContrastTextColor(hexColor) {
+  if (typeof hexColor !== "string") return "#ffffff";
+  let hex = hexColor.trim().replace("#", "");
+  if (hex.length === 3) {
+    hex = hex.split("").map((c) => c + c).join("");
+  }
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return "#ffffff";
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.62 ? "#0f172a" : "#ffffff";
+}
+
 export default function PublicShopPage({ shopSlug: propSlug }) {
   const { slug: routeSlug } = useParams();
   const slug = (propSlug || routeSlug || "").trim().toLowerCase();
@@ -33,6 +47,7 @@ export default function PublicShopPage({ shopSlug: propSlug }) {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedItems, setSelectedItems] = useState({});
   const [customerName, setCustomerName] = useState("");
+  const [whatsappNotice, setWhatsappNotice] = useState("");
 
   // Chargement de la boutique
   useEffect(() => {
@@ -71,7 +86,7 @@ export default function PublicShopPage({ shopSlug: propSlug }) {
         setError(
           err.status === 404
             ? "Cette boutique est introuvable ou n'est plus accessible."
-            : "Impossible de contacter le serveur de la boutique."
+            : "Impossible d'ouvrir la boutique pour le moment. Vérifiez votre connexion."
         );
       } finally {
         if (!isCancelled) {
@@ -231,9 +246,10 @@ export default function PublicShopPage({ shopSlug: propSlug }) {
     }
 
     if (!cleanPhone) {
-      alert("Numéro WhatsApp de la boutique non disponible.");
+      setWhatsappNotice("Le numéro WhatsApp de cette boutique n'est pas encore configuré.");
       return;
     }
+    setWhatsappNotice("");
 
     window.open(
       `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`,
@@ -332,6 +348,7 @@ export default function PublicShopPage({ shopSlug: propSlug }) {
   const shopWhatsapp = shop.whatsapp || shop.whatsapp_number || "";
   const shopLogo = shop.logoUrl || shop.logo_url;
   const brandColor = shop.primaryColor || shop.primary_color || "#2563eb";
+  const brandTextColor = getContrastTextColor(brandColor);
   const secondaryColor = shop.secondaryColor || shop.secondary_color || "#ca8a04";
 
   // Affichage de la boutique
@@ -362,8 +379,8 @@ export default function PublicShopPage({ shopSlug: propSlug }) {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <div
-                className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl text-white shadow-md sm:h-20 sm:w-20"
-                style={{ backgroundColor: brandColor }}
+                className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl shadow-md sm:h-20 sm:w-20"
+                style={{ backgroundColor: brandColor, color: brandTextColor }}
               >
                 {shopLogo ? (
                   <img
@@ -417,8 +434,8 @@ export default function PublicShopPage({ shopSlug: propSlug }) {
               <button
                 type="button"
                 onClick={handleOrderWhatsApp}
-                className="flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold text-white shadow-sm transition hover:brightness-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                style={{ backgroundColor: "var(--shop-primary)" }}
+                className="flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                style={{ backgroundColor: "var(--shop-primary)", color: brandTextColor }}
               >
                 <MessageCircle size={17} />
                 Contacter sur WhatsApp
@@ -458,10 +475,14 @@ export default function PublicShopPage({ shopSlug: propSlug }) {
                     onClick={() => setSelectedCategory(cat)}
                     className={`h-9 shrink-0 rounded-xl px-3 text-xs font-semibold transition ${
                       active
-                        ? "text-white shadow-sm"
+                        ? "shadow-sm"
                         : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                     }`}
-                    style={active ? { backgroundColor: "var(--shop-primary)" } : undefined}
+                    style={
+                      active
+                        ? { backgroundColor: "var(--shop-primary)", color: brandTextColor }
+                        : undefined
+                    }
                   >
                     {cat === "all" ? "Tout voir" : cat}
                   </button>
@@ -616,6 +637,23 @@ export default function PublicShopPage({ shopSlug: propSlug }) {
           </div>
         )}
       </main>
+
+      {/* Alerte inline si WhatsApp non configuré */}
+      {whatsappNotice && (
+        <div
+          role="alert"
+          className="fixed bottom-24 left-4 right-4 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900 shadow-lg"
+        >
+          <span>{whatsappNotice}</span>
+          <button
+            type="button"
+            onClick={() => setWhatsappNotice("")}
+            className="shrink-0 font-bold text-amber-800 underline"
+          >
+            OK
+          </button>
+        </div>
+      )}
 
       {/* Panier fixe */}
       {orderDetails.totalQuantity > 0 && (

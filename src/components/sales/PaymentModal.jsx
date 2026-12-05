@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import {
   X,
   Banknote,
@@ -29,6 +29,31 @@ export default function PaymentModal({
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [customers, setCustomers] = useState([]);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        if (isDropdownOpen) {
+          setIsDropdownOpen(false);
+        } else {
+          onClose?.();
+        }
+      }
+    };
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isOpen, isDropdownOpen, onClose]);
 
   useEffect(() => {
     let isMounted = true;
@@ -207,7 +232,7 @@ export default function PaymentModal({
                 )}
               </div>
             ) : (
-              <div className="relative">
+              <div className="relative" ref={dropdownRef}>
                 <input
                   type="text"
                   placeholder="Rechercher par nom ou téléphone (ou saisir un nouveau client)..."
@@ -318,7 +343,12 @@ export default function PaymentModal({
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               <button
                 type="button"
-                onClick={() => setPaidAmount(String(totalAmount))}
+                onClick={() => {
+                  setPaidAmount(String(totalAmount));
+                  if (paymentMethod === "CREDIT") {
+                    setPaymentMethod("CASH");
+                  }
+                }}
                 className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 btn-press"
               >
                 Paiement exact
@@ -360,7 +390,12 @@ export default function PaymentModal({
                   <button
                     key={method.id}
                     type="button"
-                    onClick={() => setPaymentMethod(method.id)}
+                    onClick={() => {
+                      setPaymentMethod(method.id);
+                      if (method.id === "CREDIT" && Number(paidAmount) === totalAmount) {
+                        setPaidAmount("0");
+                      }
+                    }}
                     className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border p-2.5 text-xs font-bold transition ${
                       isSelected
                         ? "border-vendix-brand bg-blue-50 text-vendix-brand ring-2 ring-vendix-brand/20"

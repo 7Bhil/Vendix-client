@@ -34,9 +34,10 @@ class ApiClient {
     return localStorage.getItem('vendix_refresh_token');
   }
 
-  setTokens(accessToken, refreshToken) {
+  setTokens(accessToken) {
     if (accessToken) localStorage.setItem('vendix_access_token', accessToken);
-    if (refreshToken) localStorage.setItem('vendix_refresh_token', refreshToken);
+    // Le refresh_token est désormais géré en cookie HttpOnly par le serveur
+    localStorage.removeItem('vendix_refresh_token');
   }
 
   clearTokens() {
@@ -81,6 +82,7 @@ class ApiClient {
 
     const config = {
       ...options,
+      credentials: 'include',
       headers,
     };
 
@@ -94,12 +96,14 @@ class ApiClient {
     }
 
     // Gestion de l'expiration du token (401) pour requêtes privées/authentifiées
-    if (!isPublicEndpoint && response.status === 401 && !options._retry && this.getRefreshToken()) {
+    if (!isPublicEndpoint && response.status === 401 && !options._retry) {
       options._retry = true;
       const refreshed = await this.refreshToken();
       if (refreshed) {
         headers['Authorization'] = `Bearer ${this.getAccessToken()}`;
-        return fetch(url, { ...options, headers }).then((res) => this.handleResponse(res));
+        return fetch(url, { ...options, credentials: 'include', headers }).then((res) =>
+          this.handleResponse(res),
+        );
       } else {
         this.notifySessionExpired();
       }
@@ -118,21 +122,19 @@ class ApiClient {
       return this.refreshPromise;
     }
 
-    const refreshToken = this.getRefreshToken();
-    if (!refreshToken) return false;
-
     this.refreshPromise = (async () => {
       try {
         const response = await fetch(`${this.baseUrl}/auth/refresh`, {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh_token: refreshToken }),
+          body: JSON.stringify({}),
         });
 
         if (!response.ok) return false;
         const data = await response.json();
         if (data?.access_token) {
-          this.setTokens(data.access_token, data.refresh_token || refreshToken);
+          this.setTokens(data.access_token);
           return true;
         }
         return false;
