@@ -2,16 +2,11 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Search,
-  Users,
-  Wallet,
   UserPlus,
-  Phone,
-  Clock,
   ChevronRight,
-  AlertCircle,
   ArrowUpDown,
 } from 'lucide-react';
-import { loadCustomers, formatCurrency, getDebtAge } from '../../utils/customerDebtUtils.js';
+import { formatCurrency, getDebtAge } from '../../utils/customerDebtUtils.js';
 import WhatsAppReminderButton from '../../components/customers/WhatsAppReminderButton.jsx';
 import { customersService } from '../../api/services.js';
 
