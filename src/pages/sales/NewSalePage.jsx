@@ -30,10 +30,47 @@ export default function NewSalePage() {
     }
   });
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+  const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
   const [completedSale, setCompletedSale] = useState(null);
   const [discountAmount, setDiscountAmount] = useState(0);
-  const { success } = useToast();
+  const { success, error } = useToast();
+
+  // Raccourcis clavier POS (F2 ou / pour rechercher, F8 ou Ctrl+Entrée pour encaisser, Échap pour fermer le panier mobile)
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (isMobileCartOpen) {
+        if (event.key === "Escape") {
+          setIsMobileCartOpen(false);
+        }
+        return;
+      }
+      if (isPaymentOpen || isReceiptOpen) return;
+
+      const tag = event.target?.tagName;
+      const isEditable =
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        event.target?.isContentEditable;
+
+      if (event.key === "F2" || (event.key === "/" && !isEditable)) {
+        event.preventDefault();
+        const searchInput = document.getElementById("pos-product-search");
+        searchInput?.focus();
+        searchInput?.select?.();
+      } else if (
+        (event.key === "F8" || ((event.ctrlKey || event.metaKey) && event.key === "Enter")) &&
+        cart.length > 0
+      ) {
+        event.preventDefault();
+        setIsPaymentOpen(true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [cart.length, isMobileCartOpen, isPaymentOpen, isReceiptOpen]);
 
   // Persistance du panier local
   useEffect(() => {
@@ -93,8 +130,13 @@ export default function NewSalePage() {
     setCart((prev) => prev.filter((item) => item.id !== productId));
   };
 
+  useEffect(() => {
+    if (cart.length === 0) setIsMobileCartOpen(false);
+  }, [cart.length]);
+
   const handleClearCart = () => {
     setCart([]);
+    setDiscountAmount(0);
     try {
       localStorage.removeItem(CART_STORAGE_KEY);
     } catch {
@@ -262,6 +304,7 @@ const handleConfirmPayment = async (payment) => {
     setIsReceiptOpen(false);
     setCompletedSale(null);
     setCart([]);
+    setDiscountAmount(0);
     try {
       localStorage.removeItem(CART_STORAGE_KEY);
     } catch {
@@ -319,7 +362,7 @@ const handleConfirmPayment = async (payment) => {
           </div>
         </div>
 
-      {/* Barre flottante mobile d'encaissement rapide */}
+      {/* Barre mobile : accès au panier avant l'encaissement */}
       {cart.length > 0 && (
         <div className="fixed bottom-16 left-0 right-0 z-30 p-3 lg:hidden">
           <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-vendix-brand p-3.5 text-white shadow-xl ring-2 ring-white/20">
@@ -334,13 +377,52 @@ const handleConfirmPayment = async (payment) => {
 
             <button
               type="button"
-              onClick={() => setIsPaymentOpen(true)}
-              className="flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-black text-vendix-brand shadow-sm transition active:scale-95"
+              onClick={() => setIsMobileCartOpen(true)}
+              className="flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-black text-vendix-brand shadow-sm transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              aria-haspopup="dialog"
+              aria-expanded={isMobileCartOpen}
             >
-              <ShoppingBag size={15} />
-              <span>Encaisser</span>
+              <ShoppingBag size={16} />
+              <span>Voir le panier</span>
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Panier mobile : consultation, modification et négociation avant paiement */}
+      {isMobileCartOpen && (
+        <div
+          className="fixed inset-0 z-40 flex items-end bg-slate-950/50 p-0 lg:hidden"
+          onClick={() => setIsMobileCartOpen(false)}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label="Panier en cours"
+            className="max-h-[88dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200" />
+            <CartSheet
+              cart={cart}
+              discount={effectiveDiscount}
+              onUpdateDiscount={setDiscountAmount}
+              onUpdateQuantity={handleUpdateQuantity}
+              onRemoveProduct={handleRemoveProduct}
+              onClearCart={handleClearCart}
+              onContinue={() => {
+                setIsMobileCartOpen(false);
+                setIsPaymentOpen(true);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => setIsMobileCartOpen(false)}
+              className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 text-sm font-semibold text-slate-600"
+            >
+              Continuer les achats
+            </button>
+          </section>
         </div>
       )}
 
