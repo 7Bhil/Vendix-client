@@ -123,9 +123,9 @@ function FormField({ label, hint, children }) {
   );
 }
 
-const inputClass = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/15";
-const actionClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 disabled:cursor-not-allowed disabled:opacity-50";
-const primaryActionClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const inputClass = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-vendix-brand focus:ring-2 focus:ring-slate-900/10";
+const actionClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vendix-brand disabled:cursor-not-allowed disabled:opacity-50";
+const primaryActionClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-vendix-brand px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vendix-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function SettingsPage() {
   const { user, setUser } = useAuth();
@@ -395,7 +395,7 @@ export default function SettingsPage() {
       <div className="mx-auto max-w-6xl">
         <header className="mb-6 flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mb-1 text-xs font-bold uppercase tracking-wide text-emerald-800">Espace commerçant</p>
+            <p className="mb-1 text-xs font-bold uppercase tracking-wide text-vendix-brand">Espace commerçant</p>
             <h1 className="text-2xl font-bold text-slate-950">Paramètres</h1>
             <p className="mt-1 text-sm text-slate-600">Identité de la boutique, accès vendeurs et reçus.</p>
           </div>
@@ -416,7 +416,7 @@ export default function SettingsPage() {
               aria-controls={`settings-panel-${id}`}
               onClick={() => setActiveTab(id)}
               className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${activeTab === id
-                  ? "border-emerald-800 text-emerald-900"
+                  ? "border-vendix-brand text-vendix-brand"
                   : "border-transparent text-slate-500 hover:text-slate-900"
                 }`}
             >
@@ -432,7 +432,7 @@ export default function SettingsPage() {
               <div className="space-y-6">
                 <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
                   <div className="mb-5 flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800"><Store size={18} /></div>
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-vendix-brand"><Store size={18} /></div>
                     <div><h2 className="font-bold text-slate-950">Identité de la boutique</h2><p className="text-xs text-slate-500">Informations affichées sur votre vitrine.</p></div>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -469,7 +469,7 @@ export default function SettingsPage() {
                     ))}
                   </div>
                   <label className="mt-5 flex cursor-pointer items-start gap-3 border-t border-slate-100 pt-4">
-                    <input type="checkbox" checked={settings.showViewsToPublic} onChange={(event) => updateSetting("showViewsToPublic", event.target.checked)} className="mt-0.5 h-4 w-4 accent-emerald-800" />
+                    <input type="checkbox" checked={settings.showViewsToPublic} onChange={(event) => updateSetting("showViewsToPublic", event.target.checked)} className="mt-0.5 h-4 w-4 accent-vendix-brand" />
                     <span><span className="block text-sm font-semibold text-slate-800">Afficher le nombre de vues de mes produits aux clients</span><span className="mt-0.5 block text-xs text-slate-500">Ce réglage s'applique automatiquement sur votre boutique en ligne.</span></span>
                   </label>
                 </section>
@@ -547,7 +547,7 @@ export default function SettingsPage() {
               <fieldset>
                 <legend className="text-sm font-semibold text-slate-800">Largeur thermique par défaut</legend>
                 <div className="mt-2 flex gap-3">
-                  {["58", "80"].map((width) => <label key={width} className={`flex min-w-28 cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${settings.receiptWidth === width ? "border-emerald-800 bg-emerald-50 text-emerald-950" : "border-slate-300 text-slate-700"}`}><input type="radio" name="receipt-width" value={width} checked={settings.receiptWidth === width} onChange={() => updateSetting("receiptWidth", width)} className="accent-emerald-800" />{width} mm</label>)}
+                  {["58", "80"].map((width) => <label key={width} className={`flex min-w-28 cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold ${settings.receiptWidth === width ? "border-vendix-brand bg-slate-100 text-vendix-brand" : "border-slate-300 text-slate-700"}`}><input type="radio" name="receipt-width" value={width} checked={settings.receiptWidth === width} onChange={() => updateSetting("receiptWidth", width)} className="accent-vendix-brand" />{width} mm</label>)}
                 </div>
               </fieldset>
               <div className="mt-5 space-y-4">
