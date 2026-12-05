@@ -260,8 +260,6 @@ export default function SettingsPage() {
 
     const payload = {
       name: settings.name,
-      tagline: settings.tagline,
-      description: settings.description,
       whatsapp: settings.whatsapp,
       logoUrl: settings.logo,
       primaryColor: settings.primaryColor,
@@ -283,6 +281,9 @@ export default function SettingsPage() {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(updatedSettings));
       localStorage.removeItem(PENDING_SYNC_KEY);
       setSettings(updatedSettings);
+      window.dispatchEvent(
+        new CustomEvent("vendix:commerce-updated", { detail: updatedSettings })
+      );
 
       if (settings.name && settings.name !== user?.shopName) {
         const storedUser = readJson("vendix_active_user", user || {});

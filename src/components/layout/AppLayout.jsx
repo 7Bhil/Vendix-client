@@ -141,8 +141,17 @@ export default function AppLayout({ children }) {
       .catch(() => {
         // Fallback sur les infos utilisateur en cache
       });
+
+    const handleCommerceUpdated = (event) => {
+      if (event?.detail) {
+        setCommerceInfo((prev) => ({ ...(prev || {}), ...event.detail }));
+      }
+    };
+    window.addEventListener("vendix:commerce-updated", handleCommerceUpdated);
+
     return () => {
       isMounted = false;
+      window.removeEventListener("vendix:commerce-updated", handleCommerceUpdated);
     };
   }, []);
 
