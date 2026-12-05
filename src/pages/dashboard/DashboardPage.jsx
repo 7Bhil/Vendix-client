@@ -218,7 +218,7 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => navigate("/app/sales/new")}
-            className="flex h-9 sm:h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 text-xs font-bold text-white shadow-2xs transition-all duration-150 hover:bg-emerald-700 active:scale-95"
+            className="flex h-9 sm:h-10 items-center justify-center gap-1.5 rounded-xl bg-vendix-brand px-3.5 text-xs font-bold text-white shadow-2xs transition-all duration-150 hover:brightness-95 active:scale-95"
           >
             <Plus size={16} />
             <span>Vente</span>

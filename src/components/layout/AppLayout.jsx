@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -17,9 +17,15 @@ import {
   PanelLeftOpen,
   MoreHorizontal,
   X,
+  Bell,
+  User,
+  Copy,
+  Check,
+  ExternalLink,
 } from "lucide-react";
 import OfflineSyncBadge from "../dashboard/OfflineSyncBadge";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { commerceService } from "../../api/services.js";
 
 const SIDEBAR_PIN_STORAGE_KEY = "vendix_sidebar_pinned";
 
@@ -115,12 +121,47 @@ export default function AppLayout({ children }) {
   });
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [copiedShopLink, setCopiedShopLink] = useState(false);
+  const [commerceInfo, setCommerceInfo] = useState(null);
+  const topMenusRef = useRef(null);
 
   const isExpanded = isPinned || isHovered || isFocused;
 
   useEffect(() => {
+    let isMounted = true;
+    commerceService
+      .getCommerce()
+      .then((data) => {
+        if (isMounted && data) {
+          setCommerceInfo(data);
+        }
+      })
+      .catch(() => {
+        // Fallback sur les infos utilisateur en cache
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     setIsMobileMoreOpen(false);
+    setIsProfileOpen(false);
+    setIsNotifOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (topMenusRef.current && !topMenusRef.current.contains(event.target)) {
+        setIsProfileOpen(false);
+        setIsNotifOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
 
   useEffect(() => {
     if (!isMobileMoreOpen) return;
@@ -183,7 +224,28 @@ export default function AppLayout({ children }) {
     return location.pathname === path;
   };
 
-  const shopDisplayName = user?.shopName || "Ma boutique Vendix";
+  const shopDisplayName = commerceInfo?.name || user?.shopName || "Ma boutique Vendix";
+  const shopSlug = commerceInfo?.slug || user?.slug || user?.commerce?.slug || "";
+  const shopPrimaryColor =
+    commerceInfo?.primaryColor || commerceInfo?.primary_color || user?.primaryColor || "#059669";
+  const shopSecondaryColor =
+    commerceInfo?.secondaryColor || commerceInfo?.secondary_color || user?.secondaryColor || "#d97706";
+  const publicShopUrl =
+    typeof window !== "undefined" && shopSlug
+      ? `${window.location.origin}/boutique/${shopSlug}`
+      : "";
+
+  const handleCopyShopLink = async () => {
+    if (!publicShopUrl) return;
+    try {
+      await navigator.clipboard.writeText(publicShopUrl);
+      setCopiedShopLink(true);
+      window.setTimeout(() => setCopiedShopLink(false), 2000);
+    } catch {
+      // Ignoré si le presse-papiers est bloqué
+    }
+  };
+
   const isSeller = String(user?.role || "").toUpperCase() === "VENDEUR";
   const visiblePrimaryItems = NAVIGATION_ITEMS.filter(
     (item) => !isSeller || item.sellerAccess
@@ -196,7 +258,13 @@ export default function AppLayout({ children }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-vendix-ink">
+    <div
+      className="flex min-h-screen bg-slate-50 text-vendix-ink"
+      style={{
+        "--shop-primary": shopPrimaryColor,
+        "--shop-secondary": shopSecondaryColor,
+      }}
+    >
       {/* Espace réservé desktop pour compenser la sidebar fixe */}
       <div
         className={`hidden md:block shrink-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] print:hidden ${
@@ -330,7 +398,7 @@ export default function AppLayout({ children }) {
                       title={!isExpanded ? item.name : undefined}
                       className={`flex items-center gap-3.5 rounded-xl p-2.5 text-sm font-semibold transition-all duration-200 ${
                         active
-                          ? "bg-emerald-50/90 text-vendix-brand font-bold shadow-xs"
+                          ? "bg-vendix-brand/10 text-vendix-brand font-bold shadow-xs"
                           : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                       } active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vendix-brand`}
                     >
@@ -385,38 +453,16 @@ export default function AppLayout({ children }) {
               {shopDisplayName}
             </p>
           </div>
-
-          {/* Bouton de Déconnexion Desktop */}
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            title={!isExpanded ? "Déconnexion" : undefined}
-            className="flex w-full items-center gap-3.5 rounded-xl p-2.5 text-sm font-semibold text-rose-600 transition-all duration-200 hover:bg-rose-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
-          >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center transition-transform duration-200 hover:scale-110">
-              <LogOut size={20} className="text-rose-600" />
-            </div>
-            <span
-              className={`whitespace-nowrap font-medium transition-all duration-300 ${
-                isExpanded
-                  ? "opacity-100 translate-x-0"
-                  : "opacity-0 -translate-x-3 pointer-events-none"
-              }`}
-            >
-              {isLoggingOut ? "Déconnexion..." : "Déconnexion"}
-            </span>
-          </button>
         </div>
       </aside>
 
       {/* Contenu principal avec transition fluide de page */}
       <div className="flex flex-1 flex-col pb-24 md:pb-0 min-w-0">
-        {/* Barre du haut mobile */}
-        <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 backdrop-blur-md px-4 sticky top-0 z-30 md:hidden print:hidden">
+        {/* Barre du haut (desktop et mobile) : Lien boutique, Notifications et Profil */}
+        <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 sm:px-6 sticky top-0 z-30 print:hidden">
           <Link
             to={isSeller ? "/app/sales/new" : "/app/dashboard"}
-            className="flex items-center gap-2 text-base font-extrabold text-vendix-brand"
+            className="flex items-center gap-2 text-base font-extrabold text-vendix-brand md:hidden"
           >
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-vendix-brand text-white shadow-2xs">
               <Store size={15} />
@@ -426,18 +472,131 @@ export default function AppLayout({ children }) {
             </span>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <OfflineSyncBadge />
+          <div className="hidden md:flex items-center gap-2 min-w-0">
+            <span className="text-sm font-bold text-slate-800 truncate">
+              {shopDisplayName}
+            </span>
+          </div>
+
+          <div ref={topMenusRef} className="relative flex items-center gap-2">
+            {publicShopUrl && (
+              <button
+                type="button"
+                onClick={handleCopyShopLink}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 sm:px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-100 active:scale-95"
+                title="Copier le lien public de ma boutique"
+              >
+                {copiedShopLink ? (
+                  <>
+                    <Check size={14} className="text-vendix-brand" />
+                    <span className="hidden sm:inline text-vendix-brand">Lien copié</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={14} className="text-vendix-brand" />
+                    <span className="hidden sm:inline">Lien boutique</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            <div className="md:hidden">
+              <OfflineSyncBadge />
+            </div>
+
+            {/* Bouton Notifications */}
             <button
               type="button"
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-              aria-label="Se déconnecter"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition active:scale-95 disabled:opacity-50"
-              title="Déconnexion"
+              onClick={() => {
+                setIsNotifOpen((prev) => !prev);
+                setIsProfileOpen(false);
+              }}
+              aria-label="Notifications"
+              aria-expanded={isNotifOpen}
+              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-vendix-brand active:scale-95"
             >
-              <LogOut size={17} />
+              <Bell size={17} />
             </button>
+
+            {/* Bouton Profil */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsProfileOpen((prev) => !prev);
+                setIsNotifOpen(false);
+              }}
+              aria-label="Menu profil"
+              aria-expanded={isProfileOpen}
+              className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 active:scale-95"
+            >
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-vendix-brand text-[11px] font-black text-white">
+                {shopDisplayName.charAt(0).toUpperCase()}
+              </span>
+              <span className="hidden sm:inline max-w-[110px] truncate">Profil</span>
+            </button>
+
+            {/* Menu déroulant Notifications */}
+            {isNotifOpen && (
+              <div className="absolute right-0 top-12 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl z-50">
+                <p className="text-xs font-bold text-slate-900">Notifications</p>
+                <p className="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                  Aucune nouvelle alerte pour le moment. Vos alertes de stock apparaîtront ici.
+                </p>
+                <Link
+                  to="/app/stock"
+                  onClick={() => setIsNotifOpen(false)}
+                  className="mt-2 block text-center text-xs font-bold text-vendix-brand hover:underline"
+                >
+                  Voir l&apos;état du stock
+                </Link>
+              </div>
+            )}
+
+            {/* Menu déroulant Profil (avec Déconnexion à l'intérieur) */}
+            {isProfileOpen && (
+              <div className="absolute right-0 top-12 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl z-50">
+                <div className="border-b border-slate-100 px-3 py-2.5">
+                  <p className="truncate text-sm font-bold text-slate-900">{shopDisplayName}</p>
+                  <p className="truncate text-xs text-slate-500">{user?.phone || "Compte vendeur"}</p>
+                </div>
+
+                <div className="py-1 space-y-0.5">
+                  {publicShopUrl && (
+                    <a
+                      href={publicShopUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setIsProfileOpen(false)}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <ExternalLink size={15} className="text-slate-400" />
+                      <span>Ouvrir ma boutique en ligne</span>
+                    </a>
+                  )}
+
+                  {!isSeller && (
+                    <Link
+                      to="/app/settings"
+                      onClick={() => setIsProfileOpen(false)}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <User size={15} className="text-slate-400" />
+                      <span>Paramètres &amp; Couleurs</span>
+                    </Link>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                  >
+                    <LogOut size={15} />
+                    <span>{isLoggingOut ? "Déconnexion..." : "Se déconnecter"}</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </header>
 
