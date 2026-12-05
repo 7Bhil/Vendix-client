@@ -124,7 +124,14 @@ export default function AppLayout({ children }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [copiedShopLink, setCopiedShopLink] = useState(false);
-  const [commerceInfo, setCommerceInfo] = useState(null);
+  const [commerceInfo, setCommerceInfo] = useState(() => {
+    try {
+      const raw = localStorage.getItem("vendix_shop_settings");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
   const topMenusRef = useRef(null);
 
   const isExpanded = isPinned || isHovered || isFocused;
@@ -244,6 +251,13 @@ export default function AppLayout({ children }) {
     commerceInfo?.primaryColor || commerceInfo?.primary_color || user?.primaryColor || "#059669";
   const shopSecondaryColor =
     commerceInfo?.secondaryColor || commerceInfo?.secondary_color || user?.secondaryColor || "#d97706";
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.style.setProperty("--shop-primary", shopPrimaryColor);
+      document.documentElement.style.setProperty("--shop-secondary", shopSecondaryColor);
+    }
+  }, [shopPrimaryColor, shopSecondaryColor]);
   const publicShopUrl =
     typeof window !== "undefined" && shopSlug
       ? `${window.location.origin}/boutique/${shopSlug}`
