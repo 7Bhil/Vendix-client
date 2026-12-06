@@ -11,6 +11,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { expensesService, salesService } from '../../api/services.js';
+import TrafficOverviewCard from '../../components/dashboard/TrafficOverviewCard.jsx';
 
 const PERIODS = [
   { id: 'today', label: "Aujourd'hui" },
@@ -305,6 +306,8 @@ export default function ReportsPage() {
           )}
         </section>
       )}
+
+      <TrafficOverviewCard />
 
       <p className="flex items-center gap-2 text-xs text-slate-500">
         <CalendarDays size={15} aria-hidden="true" />

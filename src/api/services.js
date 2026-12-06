@@ -359,6 +359,25 @@ export const commerceService = {
   updateCommerce(payload) {
     return api.patch('/commerce', payload);
   },
+
+  async uploadLogo(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await api.post('/commerce/upload-logo', formData);
+    return {
+      ...response,
+      logoUrl:
+        response?.logoUrl ||
+        response?.logo_url ||
+        response?.secure_url ||
+        response?.url ||
+        '',
+    };
+  },
+
+  getTraffic(days = 30) {
+    return api.get(`/commerce/traffic?days=${days}`);
+  },
 };
 
 
@@ -426,5 +445,26 @@ export const publicShopService = {
       payload,
       { isPublic: true }
     );
+  },
+};
+
+export const supportService = {
+  getMessages() {
+    return api.get('/support/messages');
+  },
+  sendMessage(content) {
+    return api.post('/support/messages', { content });
+  },
+};
+
+export const notificationsService = {
+  getAll() {
+    return api.get('/notifications');
+  },
+  markAllRead() {
+    return api.patch('/notifications/read-all', {});
+  },
+  getUnreadCount() {
+    return api.get('/support/unread-count');
   },
 };

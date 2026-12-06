@@ -264,13 +264,18 @@ export default function NewProductPage() {
     const currentCatObj = categories.find((c) => String(c.id) === String(category));
     const categoryName = currentCatObj ? currentCatObj.name : 'Général';
 
+    const isUuid = (val) =>
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val || ''));
+
+    const safeSalePrice = Number.isFinite(numSale) && numSale >= 0 ? Math.round(numSale) : 0;
+    const safeCostPrice = Number.isFinite(numCost) && numCost >= 0 ? Math.round(numCost) : 0;
+
     // Formatage des unités pour le backend NestJS
-    // 1. Unité de base (conversion_factor = 1, is_base_unit = true, retail_price = numSale)
+    // 1. Unité de base (conversion_factor = 1, is_base_unit = true, retail_price = safeSalePrice)
     const baseUnitEntry = {
       label: baseUnit.trim() || 'Unité',
       conversion_factor: 1,
-      retail_price: Math.round(numSale),
-      wholesale_price: undefined,
+      retail_price: safeSalePrice,
       is_base_unit: true,
     };
 
@@ -280,17 +285,17 @@ export default function NewProductPage() {
       .map((u) => ({
         label: u.name.trim(),
         conversion_factor: Number(u.conversionFactor) || 1,
-        retail_price: Math.round(numSale * (Number(u.conversionFactor) || 1)),
+        retail_price: Math.round(safeSalePrice * (Number(u.conversionFactor) || 1)),
         is_base_unit: false,
       }));
 
     const backendPayload = {
       name: name.trim(),
-      category_id: category && !String(category).startsWith('cat-') ? category : undefined,
-      image_url: photoUrl || undefined,
-      default_cost_price: Math.round(numCost),
-      is_visible_public: isVisible,
-      initial_stock: Number(currentStock) || 0,
+      ...(isUuid(category) ? { category_id: category } : {}),
+      ...(photoUrl ? { image_url: photoUrl } : {}),
+      default_cost_price: safeCostPrice,
+      is_visible_public: Boolean(isVisible),
+      initial_stock: Number.isFinite(Number(currentStock)) ? Number(currentStock) : 0,
       units: [baseUnitEntry, ...secondaryUnitsEntries],
     };
 
@@ -302,8 +307,17 @@ export default function NewProductPage() {
       } else {
         savedProductFromApi = await productsService.create(backendPayload);
       }
-    } catch {
-      // En cas de panne de réseau ou mode déconnecté, on conserve le secours local
+    } catch (apiError) {
+      const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (!isOffline) {
+        setIsSubmitting(false);
+        toastError(
+          apiError?.message || "Impossible d'enregistrer le produit sur le serveur.",
+          'Erreur d’enregistrement',
+        );
+        return;
+      }
+      // En mode hors-ligne uniquement, on conserve le secours local
     }
 
     const newProduct = {

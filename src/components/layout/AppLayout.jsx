@@ -19,13 +19,16 @@ import {
   X,
   Bell,
   User,
-  Copy,
+  Share2,
   Check,
   ExternalLink,
+  MessageSquare,
 } from "lucide-react";
 import OfflineSyncBadge from "../dashboard/OfflineSyncBadge";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { commerceService } from "../../api/services.js";
+import { commerceService, notificationsService } from "../../api/services.js";
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
 
 const SIDEBAR_PIN_STORAGE_KEY = "vendix_sidebar_pinned";
 
@@ -98,6 +101,13 @@ const SECONDARY_NAVIGATION_ITEMS = [
     sellerAccess: false,
   },
   {
+    name: "Support Admin",
+    shortName: "Support",
+    path: "/app/support",
+    icon: MessageSquare,
+    sellerAccess: true,
+  },
+  {
     name: "Paramètres",
     shortName: "Réglages",
     path: "/app/settings",
@@ -123,6 +133,8 @@ export default function AppLayout({ children }) {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [copiedShopLink, setCopiedShopLink] = useState(false);
   const [commerceInfo, setCommerceInfo] = useState(() => {
     try {
@@ -278,11 +290,35 @@ export default function AppLayout({ children }) {
     typeof window !== "undefined" && shopSlug
       ? `${window.location.origin}/boutique/${shopSlug}`
       : "";
+  const shareableShopUrl = shopSlug
+    ? `${API_BASE_URL}/public/og/shop/${shopSlug}`
+    : publicShopUrl;
+
+  useEffect(() => {
+    let active = true;
+    const loadNotifs = () => {
+      notificationsService
+        .getAll()
+        .then((list) => {
+          if (active && Array.isArray(list)) {
+            setNotifications(list);
+            setUnreadCount(list.filter((n) => !n.is_read).length);
+          }
+        })
+        .catch(() => {});
+    };
+    loadNotifs();
+    const timer = window.setInterval(loadNotifs, 30000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
 
   const handleCopyShopLink = async () => {
-    if (!publicShopUrl) return;
+    if (!shareableShopUrl) return;
     try {
-      await navigator.clipboard.writeText(publicShopUrl);
+      await navigator.clipboard.writeText(shareableShopUrl);
       setCopiedShopLink(true);
       window.setTimeout(() => setCopiedShopLink(false), 2000);
     } catch {
@@ -527,18 +563,19 @@ export default function AppLayout({ children }) {
               <button
                 type="button"
                 onClick={handleCopyShopLink}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 sm:px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-100 active:scale-95"
-                title="Copier le lien public de ma boutique"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-vendix-brand/30 bg-vendix-brand/5 px-2.5 sm:px-3 text-xs font-bold text-vendix-brand transition hover:bg-vendix-brand/10 active:scale-95"
+                title="Copier et partager le lien de ma boutique en ligne"
               >
                 {copiedShopLink ? (
                   <>
                     <Check size={14} className="text-vendix-brand" />
-                    <span className="hidden sm:inline text-vendix-brand">Lien copié</span>
+                    <span>Lien copié !</span>
                   </>
                 ) : (
                   <>
-                    <Copy size={14} className="text-vendix-brand" />
-                    <span className="hidden sm:inline">Lien boutique</span>
+                    <Share2 size={14} className="text-vendix-brand" />
+                    <span className="sm:hidden">Partager</span>
+                    <span className="hidden sm:inline">Partager ma boutique</span>
                   </>
                 )}
               </button>
@@ -552,7 +589,15 @@ export default function AppLayout({ children }) {
             <button
               type="button"
               onClick={() => {
-                setIsNotifOpen((prev) => !prev);
+                setIsNotifOpen((prev) => {
+                  const next = !prev;
+                  if (next && unreadCount > 0) {
+                    notificationsService.markAllRead().catch(() => {});
+                    setUnreadCount(0);
+                    setNotifications((items) => items.map((i) => ({ ...i, is_read: true })));
+                  }
+                  return next;
+                });
                 setIsProfileOpen(false);
               }}
               aria-label="Notifications"
@@ -560,6 +605,11 @@ export default function AppLayout({ children }) {
               className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-vendix-brand active:scale-95"
             >
               <Bell size={17} />
+              {unreadCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                  {unreadCount}
+                </span>
+              )}
             </button>
 
             {/* Bouton Profil */}
@@ -581,17 +631,31 @@ export default function AppLayout({ children }) {
 
             {/* Menu déroulant Notifications */}
             {isNotifOpen && (
-              <div className="absolute right-0 top-12 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl z-50">
+              <div className="absolute right-0 top-12 w-80 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl z-50">
                 <p className="text-xs font-bold text-slate-900">Notifications</p>
-                <p className="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
-                  Aucune nouvelle alerte pour le moment. Vos alertes de stock apparaîtront ici.
-                </p>
+                {notifications.length === 0 ? (
+                  <p className="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                    Aucune nouvelle alerte pour le moment. Vos paliers de vues et messages admin apparaîtront ici.
+                  </p>
+                ) : (
+                  <div className="mt-2 max-h-64 space-y-2 overflow-y-auto">
+                    {notifications.slice(0, 8).map((notif) => (
+                      <div
+                        key={notif.id}
+                        className="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 text-xs"
+                      >
+                        <p className="font-bold text-slate-900">{notif.title}</p>
+                        <p className="mt-0.5 text-slate-600">{notif.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <Link
-                  to="/app/stock"
+                  to="/app/support"
                   onClick={() => setIsNotifOpen(false)}
                   className="mt-2 block text-center text-xs font-bold text-vendix-brand hover:underline"
                 >
-                  Voir l&apos;état du stock
+                  Ouvrir le support admin
                 </Link>
               </div>
             )}
@@ -618,13 +682,22 @@ export default function AppLayout({ children }) {
                     </a>
                   )}
 
+                  <Link
+                    to="/app/profile"
+                    onClick={() => setIsProfileOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    <User size={15} className="text-slate-400" />
+                    <span>Mon profil</span>
+                  </Link>
+
                   {!isSeller && (
                     <Link
                       to="/app/settings"
                       onClick={() => setIsProfileOpen(false)}
                       className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
-                      <User size={15} className="text-slate-400" />
+                      <Settings size={15} className="text-slate-400" />
                       <span>Paramètres &amp; Couleurs</span>
                     </Link>
                   )}
