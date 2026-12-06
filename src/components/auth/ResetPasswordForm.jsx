@@ -51,7 +51,7 @@ export default function ResetPasswordForm() {
     }
 
     setMessage(
-      "La validation est réussie. La modification réelle sera disponible lorsque l'API de réinitialisation sera connectée.",
+      "Votre demande a bien été prise en compte. La modification du mot de passe sera bientôt disponible.",
     )
   }
 

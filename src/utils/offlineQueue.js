@@ -1,3 +1,8 @@
+function notifyQueueUpdated() {
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new CustomEvent("vendix:offline-queue-updated"));
+  }
+}
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -34,6 +39,7 @@ async function savePendingSale(sale) {
 
     transaction.oncomplete = () => {
       db.close();
+      notifyQueueUpdated();
       resolve();
     };
 
@@ -50,8 +56,6 @@ async function savePendingSale(sale) {
     store.add(sale);
   });
 }
-
-
 
 async function getPendingSales() {
   const db = await openDB();
@@ -75,8 +79,6 @@ async function getPendingSales() {
   });
 }
 
-
-
 async function removePendingSale(clientOpUuid) {
   const db = await openDB();
 
@@ -86,6 +88,7 @@ async function removePendingSale(clientOpUuid) {
 
     transaction.oncomplete = () => {
       db.close();
+      notifyQueueUpdated();
       resolve();
     };
 

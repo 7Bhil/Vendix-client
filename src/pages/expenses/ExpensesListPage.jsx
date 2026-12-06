@@ -362,21 +362,21 @@ export default function ExpensesListPage() {
   // ============================================
 
   return (
-    <div className="min-h-screen space-y-6 bg-gray-50 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen space-y-4 sm:space-y-6 bg-slate-50 p-3.5 sm:p-6 lg:p-8 max-w-5xl mx-auto">
 
       {/* En-tête */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Receipt size={16} />
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-vendix-brand">
+            <Receipt size={14} />
             Gestion financière
           </div>
 
-          <h1 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
+          <h1 className="mt-1 text-xl font-black tracking-tight text-slate-900 sm:text-3xl">
             Dépenses
           </h1>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-0.5 text-xs sm:text-sm text-slate-500">
             Suivez et contrôlez les dépenses de votre boutique.
           </p>
         </div>
@@ -384,7 +384,7 @@ export default function ExpensesListPage() {
         <button
           type="button"
           onClick={() => navigate("/app/expenses/new")}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700"
+          className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-vendix-brand px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-95 active:scale-[0.98]"
         >
           <Plus size={18} />
           Nouvelle dépense

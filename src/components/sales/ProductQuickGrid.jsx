@@ -180,12 +180,16 @@ export default function ProductQuickGrid({
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
           />
           <input
+            id="pos-product-search"
             type="search"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Rechercher un produit..."
-            className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm outline-none transition focus:border-vendix-brand focus:ring-2 focus:ring-blue-100"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-12 text-sm outline-none transition focus:border-vendix-brand focus:ring-2 focus:ring-blue-100"
           />
+          <kbd className="pointer-events-none hidden sm:inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-bold text-slate-400 absolute right-3 top-1/2 -translate-y-1/2">
+            F2
+          </kbd>
         </div>
 
         <button

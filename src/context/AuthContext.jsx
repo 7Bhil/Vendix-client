@@ -25,6 +25,7 @@ export function AuthProvider({ children }) {
     if (token && initialUser) {
       setUser(initialUser);
     } else if (!token) {
+      localStorage.removeItem('vendix_shop_settings');
       setUser(null);
       localStorage.removeItem('vendix_active_user');
     }
@@ -32,6 +33,7 @@ export function AuthProvider({ children }) {
 
     // Écoute de l'événement centralisé d'expiration de session
     const handleSessionExpired = () => {
+      localStorage.removeItem('vendix_shop_settings');
       setUser(null);
     };
 
@@ -43,10 +45,12 @@ export function AuthProvider({ children }) {
         try {
           setUser(e.newValue ? JSON.parse(e.newValue) : null);
         } catch {
-          setUser(null);
+          localStorage.removeItem('vendix_shop_settings');
+      setUser(null);
         }
       } else if (e.key === 'vendix_access_token' && !e.newValue) {
-        setUser(null);
+        localStorage.removeItem('vendix_shop_settings');
+      setUser(null);
       }
     };
 
@@ -65,12 +69,26 @@ export function AuthProvider({ children }) {
       const activeUser = {
         phone: result?.user?.phone || credentials.phone,
         shopName: result?.user?.commerce?.name || 'Ma boutique Vendix',
+        slug: result?.user?.commerce?.slug || '',
+        primaryColor: result?.user?.commerce?.primary_color || '',
+        secondaryColor: result?.user?.commerce?.secondary_color || '',
         role: result?.user?.role || 'MERCHANT',
         id: result?.user?.id,
         commerceId: result?.user?.commerce?.id,
       };
 
       localStorage.setItem('vendix_active_user', JSON.stringify(activeUser));
+      if (activeUser.primaryColor || activeUser.secondaryColor) {
+        localStorage.setItem(
+          'vendix_shop_settings',
+          JSON.stringify({
+            name: activeUser.shopName,
+            slug: activeUser.slug,
+            primaryColor: activeUser.primaryColor,
+            secondaryColor: activeUser.secondaryColor,
+          }),
+        );
+      }
       setUser(activeUser);
       return { success: true, user: activeUser, result };
     } finally {
@@ -85,6 +103,7 @@ export function AuthProvider({ children }) {
     } catch {
       api.clearTokens();
     } finally {
+      localStorage.removeItem('vendix_shop_settings');
       setUser(null);
       setIsLoading(false);
     }

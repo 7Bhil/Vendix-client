@@ -7,13 +7,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Palette Institutionnelle & Marchande Vendix
+        // Palette Institutionnelle & Marchande Vendix (adaptée aux couleurs du vendeur)
         vendix: {
-          brand: '#059669',       // Vert émeraude marchand (Prospérité, Vente, Confiance)
-          'brand-dark': '#047857',
+          brand: 'var(--shop-primary, #059669)',
+          'brand-dark': 'var(--shop-primary, #047857)',
           'brand-light': '#ecfdf5',
           legacy: '#1e40af',      // Bleu banque préservé pour compatibilité
-          accent: '#d97706',      // Ambre marchand chaleureux (Créances, Alertes douces)
+          accent: 'var(--shop-secondary, #d97706)',
           whatsapp: '#16a34a',    // Vert WhatsApp officiel (wa.me)
           surface: '#fcfcfd',     // Fond très légèrement cassé, reposant
           card: '#ffffff',
