@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import PhoneInput from './PhoneInput.jsx'
 import PasswordInput from './PasswordInput.jsx'
 import PasswordStrengthMeter from './PasswordStrengthMeter.jsx'
@@ -373,13 +373,23 @@ export default function SignupForm() {
               />
               <span>
                 J’accepte les{' '}
-                <span className="font-medium text-slate-900 underline">
-                  conditions d'utilisation
-                </span>{' '}
+                <Link
+                  to="/conditions"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-slate-900 underline hover:text-vendix-brand"
+                >
+                  conditions d&apos;utilisation
+                </Link>{' '}
                 et la{' '}
-                <span className="font-medium text-slate-900 underline">
+                <Link
+                  to="/politique-confidentialite"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-slate-900 underline hover:text-vendix-brand"
+                >
                   politique de confidentialité
-                </span>{' '}
+                </Link>{' '}
                 de Vendix Bénin.
               </span>
             </label>
@@ -418,6 +428,16 @@ export default function SignupForm() {
           </button>
         </form>
       )}
+
+      <p className="mt-5 text-center text-xs text-slate-500">
+        Vous avez déjà un compte ?{' '}
+        <Link
+          to="/login"
+          className="font-bold text-vendix-brand hover:underline"
+        >
+          Se connecter
+        </Link>
+      </p>
     </div>
   )
 }
