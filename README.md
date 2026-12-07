@@ -30,3 +30,11 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Nouveautés v0.1.1
+- Séparation **Mon Profil** (`/app/profile`, identité, logo, lien de partage, guide PWA Android/iPhone) et **Paramètres** (`/app/settings`).
+- Graphe d'évolution du trafic boutique + classement visuel des produits les plus consultés dans **Rapports**.
+- Chat direct avec l'administration (`/app/support`) et cloche de notifications en temps réel (paliers de vues et annonces admin).
+- Partage de boutique et d'articles avec aperçu Open Graph (photo + prix sur WhatsApp).
+- Mot de passe oublié avec contact direct Admin via WhatsApp (`wa.me`) ou Email (`mailto:`).
+- Normalisation automatique des numéros béninois à 8 ou 10 chiffres et correction de l'upload logo + création produit.

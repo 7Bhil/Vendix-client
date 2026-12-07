@@ -21,6 +21,8 @@ import NewPurchasePage from '../pages/suppliers/NewPurchasePage.jsx';
 import CashClosurePage from '../pages/cash/CashClosurePage.jsx';
 import NewExpensePage from '../pages/expenses/NewExpensePage.jsx';
 import ReportsPage from '../pages/reports/ReportsPage.jsx';
+import SupportChatPage from '../pages/support/SupportChatPage.jsx';
+import ProfilePage from '../pages/profile/ProfilePage.jsx';
 
 const MERCHANT_ROLES = ['MERCHANT', 'ADMIN'];
 const SELLER_ROLES = [...MERCHANT_ROLES, 'VENDEUR'];
@@ -81,5 +83,7 @@ export const appRoutes = [
     element={withLayout(ReportsPage)}
   />,
 
+  <Route key="merchant-profile" path="/app/profile" element={withLayout(ProfilePage, SELLER_ROLES)} />,
+  <Route key="merchant-support" path="/app/support" element={withLayout(SupportChatPage, SELLER_ROLES)} />,
   <Route key="merchant-settings" path="/app/settings" element={withLayout(SettingsPage)} />,
 ];

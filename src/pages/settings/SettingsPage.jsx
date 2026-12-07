@@ -432,7 +432,10 @@ export default function SettingsPage() {
                     <div><h2 className="font-bold text-slate-950">Identité de la boutique</h2><p className="text-xs text-slate-500">Informations affichées sur votre vitrine.</p></div>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <FormField label="Nom commercial">
+                    <FormField
+                      label="Nom commercial"
+                      hint="Attention : changer le nom modifie aussi le lien de votre boutique. Vos anciens clients devront recevoir le nouveau lien."
+                    >
                       <input className={inputClass} value={settings.name} onChange={(event) => updateSetting("name", event.target.value)} required maxLength={80} />
                     </FormField>
                     <FormField label="Slogan">

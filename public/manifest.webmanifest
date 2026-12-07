@@ -1,0 +1,19 @@
+{
+  "name": "Vendix — Caisse & Boutique en ligne",
+  "short_name": "Vendix",
+  "description": "Caisse mobile, suivi de stock, crédits clients et boutique WhatsApp.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "orientation": "portrait-primary",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
