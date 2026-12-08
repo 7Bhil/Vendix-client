@@ -1,6 +1,7 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { getShopSubdomain } from '../utils/subdomainUtils.js';
 import PublicShopPage from '../pages/public/PublicShopPage.jsx';
+import NotFoundPage from '../pages/public/NotFoundPage.jsx';
 
 import { publicRoutes } from './publicRoutes.jsx';
 import { authRoutes } from './authRoutes.jsx';
@@ -15,7 +16,7 @@ export default function AppRoutes() {
       <Routes>
         <Route path="/" element={<PublicShopPage shopSlug={shopSubdomain} />} />
         <Route path="/product/:id" element={<PublicShopPage shopSlug={shopSubdomain} />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     );
   }
@@ -31,8 +32,8 @@ export default function AppRoutes() {
       {/* 3. Espace Marchand & Modules de l'équipe */}
       {appRoutes}
 
-      {/* 4. Redirection de secours */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* 4. Page 404 dédiée */}
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

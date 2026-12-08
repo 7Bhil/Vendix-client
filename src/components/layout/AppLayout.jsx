@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -23,6 +24,7 @@ import {
   Check,
   ExternalLink,
   MessageSquare,
+  ChevronUp,
 } from "lucide-react";
 import OfflineSyncBadge from "../dashboard/OfflineSyncBadge";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -129,7 +131,8 @@ export default function AppLayout({ children }) {
       return false;
     }
   });
-  const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
+  const [openDropupGroup, setOpenDropupGroup] = useState(null);
+  const [bellRingTick, setBellRingTick] = useState(0);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -196,7 +199,7 @@ export default function AppLayout({ children }) {
   }, []);
 
   useEffect(() => {
-    setIsMobileMoreOpen(false);
+    setOpenDropupGroup(null);
     setIsProfileOpen(false);
     setIsNotifOpen(false);
   }, [location.pathname]);
@@ -213,15 +216,15 @@ export default function AppLayout({ children }) {
   }, []);
 
   useEffect(() => {
-    if (!isMobileMoreOpen) return;
+    if (!openDropupGroup) return;
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
-        setIsMobileMoreOpen(false);
+        setOpenDropupGroup(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isMobileMoreOpen]);
+  }, [openDropupGroup]);
 
   const togglePin = () => {
     setIsPinned((prev) => {
@@ -333,8 +336,63 @@ export default function AppLayout({ children }) {
   const visibleSecondaryItems = SECONDARY_NAVIGATION_ITEMS.filter(
     (item) => !isSeller || item.sellerAccess
   );
-  const isSecondaryActive = visibleSecondaryItems.some((item) =>
-    isCurrent(item.path)
+
+  // Regroupement mobile : 4 onglets fluides avec dropup déployable
+  const mobileBottomTabs = [
+    ...(!isSeller
+      ? [
+          {
+            id: "dashboard",
+            label: "Accueil",
+            icon: LayoutDashboard,
+            path: "/app/dashboard",
+          },
+        ]
+      : []),
+    {
+      id: "caisse",
+      label: "Caisse",
+      icon: ShoppingCart,
+      path: "/app/sales/new",
+    },
+    {
+      id: "catalogue",
+      label: "Catalogue",
+      icon: Package,
+      groupTitle: "Catalogue & Clients",
+      items: [
+        ...NAVIGATION_ITEMS.filter(
+          (i) =>
+            ["/app/products", "/app/stock", "/app/customers"].includes(i.path) &&
+            (!isSeller || i.sellerAccess)
+        ),
+        ...SECONDARY_NAVIGATION_ITEMS.filter(
+          (i) => i.path === "/app/suppliers" && (!isSeller || i.sellerAccess)
+        ),
+      ],
+    },
+    {
+      id: "gestion",
+      label: "Gestion",
+      icon: MoreHorizontal,
+      groupTitle: "Gestion & Finances",
+      items: SECONDARY_NAVIGATION_ITEMS.filter(
+        (i) => i.path !== "/app/suppliers" && (!isSeller || i.sellerAccess)
+      ),
+    },
+  ].filter((tab) => !tab.items || tab.items.length > 0);
+
+  const activeMobileTabId =
+    openDropupGroup ||
+    mobileBottomTabs.find((tab) =>
+      tab.path
+        ? isCurrent(tab.path)
+        : tab.items?.some((sub) => isCurrent(sub.path))
+    )?.id ||
+    mobileBottomTabs[0]?.id;
+
+  const activeDropupTab = mobileBottomTabs.find(
+    (tab) => tab.id === openDropupGroup && tab.items?.length > 0
   );
 
   return (
@@ -585,10 +643,11 @@ export default function AppLayout({ children }) {
               <OfflineSyncBadge />
             </div>
 
-            {/* Bouton Notifications */}
+            {/* Bouton Notifications avec animation Bell Ring */}
             <button
               type="button"
               onClick={() => {
+                setBellRingTick((t) => t + 1);
                 setIsNotifOpen((prev) => {
                   const next = !prev;
                   if (next && unreadCount > 0) {
@@ -604,10 +663,22 @@ export default function AppLayout({ children }) {
               aria-expanded={isNotifOpen}
               className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-vendix-brand active:scale-95"
             >
-              <Bell size={17} />
+              <span
+                key={bellRingTick}
+                className={
+                  unreadCount > 0
+                    ? "inline-flex animate-bell-ring text-vendix-brand"
+                    : bellRingTick > 0
+                      ? "inline-flex animate-bell-ring-once"
+                      : "inline-flex"
+                }
+              >
+                <Bell size={17} />
+              </span>
               {unreadCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
-                  {unreadCount}
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shadow-xs">
+                  <span className="absolute inset-0 rounded-full bg-rose-400 animate-ping opacity-60" />
+                  <span className="relative">{unreadCount}</span>
                 </span>
               )}
             </button>
@@ -722,136 +793,184 @@ export default function AppLayout({ children }) {
         </main>
       </div>
 
-      {/* Menu mobile "Plus" pour les modules secondaires */}
-      {isMobileMoreOpen && visibleSecondaryItems.length > 0 && (
-        <div
-          className="fixed inset-0 z-40 md:hidden print:hidden"
-          onClick={() => setIsMobileMoreOpen(false)}
-        >
-          <div className="absolute inset-0 bg-slate-950/30 backdrop-blur-[1px]" />
-          <div
-            className="fixed bottom-24 left-3 right-3 mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+      {/* Dropup mobile déployable ancré au-dessus de la barre */}
+      <AnimatePresence>
+        {activeDropupTab && (
+          <motion.div
+            key="mobile-dropup-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-40 md:hidden print:hidden"
+            onClick={() => setOpenDropupGroup(null)}
           >
-            <div className="mb-2 flex items-center justify-between px-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Gestion & Finances
-              </p>
-              <button
-                type="button"
-                onClick={() => setIsMobileMoreOpen(false)}
-                aria-label="Fermer le menu"
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {visibleSecondaryItems.map((item) => {
-                const Icon = item.icon;
-                const active = isCurrent(item.path);
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold transition ${
-                      active
-                        ? "bg-slate-100 text-vendix-brand ring-1 ring-slate-200"
-                        : "bg-slate-50 text-slate-700 hover:bg-slate-100"
+            <div className="absolute inset-0 bg-slate-950/25 backdrop-blur-[2px]" />
+            <motion.div
+              key={activeDropupTab.id}
+              initial={{ opacity: 0, y: 16, scaleY: 0.88 }}
+              animate={{ opacity: 1, y: 0, scaleY: 1 }}
+              exit={{ opacity: 0, y: 12, scaleY: 0.9 }}
+              transition={{ type: "spring", stiffness: 420, damping: 30 }}
+              style={{ transformOrigin: "bottom center" }}
+              className="fixed bottom-[5.25rem] left-4 right-4 mx-auto max-w-sm rounded-3xl border border-slate-200/80 bg-white/95 p-2 shadow-2xl shadow-slate-900/15 backdrop-blur-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-1 flex items-center justify-between px-3 pt-1">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {activeDropupTab.groupTitle}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setOpenDropupGroup(null)}
+                  aria-label="Fermer le menu"
+                  className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+              <div className="space-y-1">
+                {activeDropupTab.items.map((item, idx) => {
+                  const Icon = item.icon;
+                  const active = isCurrent(item.path);
+                  return (
+                    <motion.div
+                      key={item.path}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        delay: idx * 0.03,
+                        type: "spring",
+                        stiffness: 440,
+                        damping: 28,
+                      }}
+                    >
+                      <Link
+                        to={item.path}
+                        onClick={() => setOpenDropupGroup(null)}
+                        className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition ${
+                          active
+                            ? "bg-vendix-brand/10 text-vendix-brand"
+                            : "text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                            active
+                              ? "bg-vendix-brand text-white shadow-xs"
+                              : "bg-slate-100 text-slate-500"
+                          }`}
+                        >
+                          <Icon size={16} />
+                        </span>
+                        <span className="truncate">{item.name}</span>
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Barre de navigation basse flottante en pilule avec Liquid Tab et icône surélevée */}
+      <div className="fixed bottom-3 left-0 right-0 z-40 px-4 md:hidden print:hidden pointer-events-none">
+        <nav
+          aria-label="Navigation principale mobile"
+          className="mx-auto max-w-sm pointer-events-auto grid h-16 items-center rounded-full border border-slate-200/80 bg-white/95 px-2 shadow-xl shadow-slate-900/10 backdrop-blur-xl"
+          style={{ gridTemplateColumns: `repeat(${mobileBottomTabs.length}, minmax(0, 1fr))` }}
+        >
+          {mobileBottomTabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeMobileTabId === tab.id;
+            const isGroup = Boolean(tab.items);
+            const isGroupOpen = openDropupGroup === tab.id;
+
+            const innerContent = (
+              <>
+                {isActive && (
+                  <motion.div
+                    layoutId="vendix-client-liquid-tab"
+                    transition={{ type: "spring", stiffness: 420, damping: 30, mass: 0.8 }}
+                    className="absolute inset-x-1.5 inset-y-1.5 rounded-full bg-vendix-brand/10"
+                  />
+                )}
+                <div
+                  className={`relative z-10 flex flex-col items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isActive ? "-translate-y-2.5" : "translate-y-0"
+                  }`}
+                >
+                  <div
+                    className={`flex items-center justify-center rounded-full transition-all duration-300 ${
+                      isActive
+                        ? "h-11 w-11 bg-vendix-brand text-white shadow-lg shadow-vendix-brand/30 ring-4 ring-white"
+                        : "h-8 w-8 text-slate-400"
                     }`}
                   >
-                    <Icon
-                      size={17}
-                      className={active ? "text-vendix-brand" : "text-slate-500"}
-                    />
-                    <span className="truncate">{item.shortName}</span>
+                    <Icon size={isActive ? 19 : 18} />
+                  </div>
+                  <div className="mt-0.5 flex items-center gap-0.5">
+                    <span
+                      className={`text-[10px] tracking-tight transition-colors ${
+                        isActive ? "font-extrabold text-vendix-brand" : "font-medium text-slate-400"
+                      }`}
+                    >
+                      {tab.label}
+                    </span>
+                    {isGroup && (
+                      <ChevronUp
+                        size={10}
+                        className={`transition-transform duration-300 ${
+                          isGroupOpen ? "rotate-180" : "rotate-0"
+                        } ${isActive ? "text-vendix-brand" : "text-slate-400"}`}
+                      />
+                    )}
+                  </div>
+                </div>
+              </>
+            );
+
+            if (isGroup) {
+              if (tab.items.length === 1) {
+                return (
+                  <Link
+                    key={tab.id}
+                    to={tab.items[0].path}
+                    onClick={() => setOpenDropupGroup(null)}
+                    className="relative flex h-full w-full items-center justify-center rounded-full active:scale-95 transition-transform"
+                  >
+                    {innerContent}
                   </Link>
                 );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Barre de navigation basse flottante pour mobile (Floating Pill Nav) */}
-      <div className="fixed bottom-3 left-0 right-0 z-40 px-3 md:hidden print:hidden pointer-events-none">
-        <nav className="mx-auto max-w-md pointer-events-auto flex h-16 items-center justify-around rounded-2xl border border-slate-200/80 bg-white/95 px-2 shadow-xl shadow-slate-900/10 backdrop-blur-xl">
-          {visiblePrimaryItems.map((item) => {
-            const Icon = item.icon;
-            const active = isCurrent(item.path);
+              }
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() =>
+                    setOpenDropupGroup((prev) => (prev === tab.id ? null : tab.id))
+                  }
+                  aria-expanded={isGroupOpen}
+                  aria-label={`Ouvrir le menu ${tab.label}`}
+                  className="relative flex h-full w-full items-center justify-center rounded-full active:scale-95 transition-transform"
+                >
+                  {innerContent}
+                </button>
+              );
+            }
 
             return (
               <Link
-                key={item.path}
-                to={item.path}
-                className={`relative flex flex-col items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  active
-                    ? "-translate-y-2 scale-105"
-                    : "translate-y-0 scale-100 hover:text-slate-600"
-                } active:scale-95`}
+                key={tab.id}
+                to={tab.path}
+                onClick={() => setOpenDropupGroup(null)}
+                className="relative flex h-full w-full items-center justify-center rounded-full active:scale-95 transition-transform"
               >
-                <div
-                  className={`flex items-center justify-center rounded-2xl transition-all duration-300 ${
-                    active
-                      ? "h-11 w-11 bg-vendix-brand text-white shadow-lg shadow-slate-900/20 ring-4 ring-slate-100"
-                      : "h-9 w-9 text-slate-400 hover:text-slate-600"
-                  }`}
-                >
-                  <Icon size={active ? 20 : 18} />
-                </div>
-
-                <span
-                  className={`mt-0.5 text-[10px] tracking-tight transition-colors ${
-                    active ? "font-black text-vendix-brand" : "font-medium text-slate-400"
-                  }`}
-                >
-                  {item.shortName}
-                </span>
-
-                {active && (
-                  <span className="absolute -bottom-1 h-1 w-3 rounded-full bg-vendix-brand animate-fade-in" />
-                )}
+                {innerContent}
               </Link>
             );
           })}
-
-          {visibleSecondaryItems.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setIsMobileMoreOpen((prev) => !prev)}
-              aria-expanded={isMobileMoreOpen}
-              aria-label="Plus de modules"
-              className={`relative flex flex-col items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                isSecondaryActive || isMobileMoreOpen
-                  ? "-translate-y-2 scale-105"
-                  : "translate-y-0 scale-100 hover:text-slate-600"
-              } active:scale-95`}
-            >
-              <div
-                className={`flex items-center justify-center rounded-2xl transition-all duration-300 ${
-                  isSecondaryActive || isMobileMoreOpen
-                    ? "h-11 w-11 bg-vendix-brand text-white shadow-lg shadow-slate-900/20 ring-4 ring-slate-100"
-                    : "h-9 w-9 text-slate-400 hover:text-slate-600"
-                }`}
-              >
-                <MoreHorizontal size={isSecondaryActive || isMobileMoreOpen ? 20 : 18} />
-              </div>
-
-              <span
-                className={`mt-0.5 text-[10px] tracking-tight transition-colors ${
-                  isSecondaryActive || isMobileMoreOpen
-                    ? "font-black text-vendix-brand"
-                    : "font-medium text-slate-400"
-                }`}
-              >
-                Plus
-              </span>
-
-              {isSecondaryActive && !isMobileMoreOpen && (
-                <span className="absolute -bottom-1 h-1 w-3 rounded-full bg-vendix-brand animate-fade-in" />
-              )}
-            </button>
-          )}
         </nav>
       </div>
     </div>
