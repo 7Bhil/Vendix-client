@@ -467,4 +467,13 @@ export const notificationsService = {
   getUnreadCount() {
     return api.get('/support/unread-count');
   },
+  getVapidPublicKey() {
+    return api.get('/notifications/vapid-public-key');
+  },
+  subscribePush(subscription) {
+    return api.post('/notifications/push-subscribe', subscription);
+  },
+  unsubscribePush(endpoint) {
+    return api.delete('/notifications/push-subscribe', { endpoint });
+  },
 };
