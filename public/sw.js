@@ -1,4 +1,4 @@
-const CACHE_NAME = "vendix-client-v0.1.0";
+const CACHE_NAME = "vendix-client-v0.1.2";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -31,5 +31,61 @@ self.addEventListener("fetch", (event) => {
         return response;
       })
       .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/index.html")))
+  );
+});
+
+// Réception des notifications Web Push (même quand l'application est fermée)
+self.addEventListener("push", (event) => {
+  let payload = {
+    title: "Vendix",
+    body: "Vous avez une nouvelle notification.",
+    url: "/app/dashboard",
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = {
+        title: parsed.title || payload.title,
+        body: parsed.body || parsed.message || payload.body,
+        url: parsed.url || payload.url,
+      };
+    } catch {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(payload.title, {
+        body: payload.body,
+        icon: "/favicon.svg",
+        badge: "/favicon.svg",
+        data: { url: payload.url },
+      }),
+      self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+        for (const client of clientList) {
+          client.postMessage({ type: "VENDIX_PUSH_RECEIVED", payload });
+        }
+      }),
+    ])
+  );
+});
+
+// Ouverture ou focus de l'application au clic sur la notification
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = event.notification?.data?.url || "/app/dashboard";
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ("focus" in client) {
+          client.navigate?.(targetUrl);
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(targetUrl);
+    })
   );
 });

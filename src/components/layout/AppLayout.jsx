@@ -29,6 +29,10 @@ import {
 import OfflineSyncBadge from "../dashboard/OfflineSyncBadge";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { commerceService, notificationsService } from "../../api/services.js";
+import {
+  enableWebPushNotifications,
+  isWebPushSupported,
+} from "../../utils/pushNotifications.js";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
 
@@ -138,6 +142,11 @@ export default function AppLayout({ children }) {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [pushStatus, setPushStatus] = useState(() => {
+    if (!isWebPushSupported()) return "unsupported";
+    return Notification.permission === "granted" ? "subscribed" : Notification.permission;
+  });
+  const [isEnablingPush, setIsEnablingPush] = useState(false);
   const [copiedShopLink, setCopiedShopLink] = useState(false);
   const [commerceInfo, setCommerceInfo] = useState(() => {
     try {
@@ -310,11 +319,33 @@ export default function AppLayout({ children }) {
         })
         .catch(() => {});
     };
+
     loadNotifs();
-    const timer = window.setInterval(loadNotifs, 30000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        loadNotifs();
+      }
+    };
+    const handleOnline = () => {
+      loadNotifs();
+    };
+    const handleSwMessage = (event) => {
+      if (event?.data?.type === "VENDIX_PUSH_RECEIVED") {
+        setBellRingTick((t) => t + 1);
+        loadNotifs();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("online", handleOnline);
+    navigator.serviceWorker?.addEventListener("message", handleSwMessage);
+
     return () => {
       active = false;
-      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("online", handleOnline);
+      navigator.serviceWorker?.removeEventListener("message", handleSwMessage);
     };
   }, []);
 
@@ -703,7 +734,33 @@ export default function AppLayout({ children }) {
             {/* Menu déroulant Notifications */}
             {isNotifOpen && (
               <div className="absolute right-0 top-12 w-80 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl z-50">
-                <p className="text-xs font-bold text-slate-900">Notifications</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-slate-900">Notifications</p>
+                  {pushStatus === "subscribed" ? (
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                      Push actif
+                    </span>
+                  ) : pushStatus !== "unsupported" && pushStatus !== "denied" ? (
+                    <button
+                      type="button"
+                      disabled={isEnablingPush}
+                      onClick={async () => {
+                        setIsEnablingPush(true);
+                        try {
+                          const res = await enableWebPushNotifications();
+                          setPushStatus(res.status);
+                        } catch {
+                          setPushStatus("error");
+                        } finally {
+                          setIsEnablingPush(false);
+                        }
+                      }}
+                      className="rounded-full bg-vendix-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-vendix-brand transition hover:bg-vendix-brand/20 disabled:opacity-50"
+                    >
+                      {isEnablingPush ? "Activation..." : "Activer hors-app"}
+                    </button>
+                  ) : null}
+                </div>
                 {notifications.length === 0 ? (
                   <p className="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
                     Aucune nouvelle alerte pour le moment. Vos paliers de vues et messages admin apparaîtront ici.
