@@ -33,6 +33,7 @@ import {
   enableWebPushNotifications,
   isWebPushSupported,
 } from "../../utils/pushNotifications.js";
+import { connectSseStream } from "../../utils/sseClient.js";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
 
@@ -306,6 +307,8 @@ export default function AppLayout({ children }) {
     ? `${API_BASE_URL}/public/og/shop/${shopSlug}`
     : publicShopUrl;
 
+  const prevUnreadCountRef = useRef(0);
+
   useEffect(() => {
     let active = true;
     const loadNotifs = () => {
@@ -313,14 +316,28 @@ export default function AppLayout({ children }) {
         .getAll()
         .then((list) => {
           if (active && Array.isArray(list)) {
+            const nextUnread = list.filter((n) => !n.is_read).length;
+            if (nextUnread > prevUnreadCountRef.current) {
+              setBellRingTick((t) => t + 1);
+            }
+            prevUnreadCountRef.current = nextUnread;
             setNotifications(list);
-            setUnreadCount(list.filter((n) => !n.is_read).length);
+            setUnreadCount(nextUnread);
           }
         })
         .catch(() => {});
     };
 
     loadNotifs();
+    const closeSse = connectSseStream("/notifications/stream", {
+      onEvent: (payload) => {
+        setBellRingTick((t) => t + 1);
+        loadNotifs();
+        window.dispatchEvent(
+          new CustomEvent("vendix:support-update", { detail: payload }),
+        );
+      },
+    });
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
@@ -343,6 +360,7 @@ export default function AppLayout({ children }) {
 
     return () => {
       active = false;
+      closeSse();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("online", handleOnline);
       navigator.serviceWorker?.removeEventListener("message", handleSwMessage);
