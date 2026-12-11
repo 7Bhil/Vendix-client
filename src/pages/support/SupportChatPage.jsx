@@ -38,10 +38,13 @@ export default function SupportChatPage() {
 
   useEffect(() => {
     void fetchMessages(false);
-    const interval = window.setInterval(() => {
+    const handleRealtimeUpdate = () => {
       void fetchMessages(true);
-    }, 10000);
-    return () => window.clearInterval(interval);
+    };
+    window.addEventListener('vendix:support-update', handleRealtimeUpdate);
+    return () => {
+      window.removeEventListener('vendix:support-update', handleRealtimeUpdate);
+    };
   }, [fetchMessages]);
 
   useEffect(() => {
