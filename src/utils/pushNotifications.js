@@ -11,6 +11,17 @@ function urlBase64ToUint8Array(base64String) {
   return outputArray;
 }
 
+export function isIosWithoutPwa() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return false;
+  }
+  const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isStandalone =
+    window.matchMedia?.('(display-mode: standalone)')?.matches ||
+    window.navigator.standalone === true;
+  return isIos && !isStandalone;
+}
+
 export function isWebPushSupported() {
   return (
     typeof window !== 'undefined' &&
@@ -36,7 +47,11 @@ export async function enableWebPushNotifications() {
     return { status: 'unavailable' };
   }
 
-  const registration = await navigator.serviceWorker.ready;
+  let registration = await navigator.serviceWorker.getRegistration();
+  if (!registration) {
+    registration = await navigator.serviceWorker.register('/sw.js');
+  }
+  await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription();
   if (!subscription) {
     subscription = await registration.pushManager.subscribe({
