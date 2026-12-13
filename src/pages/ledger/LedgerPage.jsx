@@ -322,7 +322,7 @@ export default function LedgerPage() {
   const wf = register.waterfall;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-5 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-5 px-3.5 py-4 pb-24 sm:px-6 md:pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">
@@ -398,11 +398,11 @@ export default function LedgerPage() {
       </div>
 
       {/* Sous-totaux par étape (Cascade claire) */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <section className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5">
         <h2 className="mb-3 text-sm font-bold text-slate-900">
           Où passe votre argent ? (Sous-totaux par palier)
         </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
           <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-3.5">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
               1. Ventes encaissées
@@ -569,7 +569,7 @@ export default function LedgerPage() {
             {charges.map((charge) => (
               <div
                 key={charge.id}
-                className="flex flex-wrap items-center justify-between gap-3 py-3"
+                className="flex flex-col gap-2.5 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900">{charge.name}</p>
@@ -591,13 +591,13 @@ export default function LedgerPage() {
                         [charge.id]: e.target.value,
                       }))
                     }
-                    className="w-28 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-vendix-brand"
+                    className="h-10 flex-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-900 outline-none focus:border-vendix-brand sm:h-9 sm:w-28 sm:flex-none"
                   />
                   <button
                     type="button"
                     disabled={busyId === charge.id}
                     onClick={() => void handleRecordCharge(charge)}
-                    className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                    className="inline-flex h-10 items-center gap-1 rounded-xl bg-emerald-600 px-3.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50 sm:h-9"
                   >
                     <Check size={13} />
                     <span>Enregistrer</span>
@@ -607,7 +607,7 @@ export default function LedgerPage() {
                     disabled={busyId === charge.id}
                     onClick={() => void handleDeleteCharge(charge.id)}
                     aria-label={`Supprimer ${charge.name}`}
-                    className="rounded-xl border border-slate-200 p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 sm:h-9 sm:w-9"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -656,40 +656,84 @@ export default function LedgerPage() {
             Aucune opération enregistrée pour le moment.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
-                  <th className="py-2.5 pr-3">Date</th>
-                  <th className="py-2.5 pr-3">Opération</th>
-                  <th className="py-2.5 pr-3 text-right">Sorties (-)</th>
-                  <th className="py-2.5 pr-3 text-right">Entrées (+)</th>
-                  <th className="py-2.5 text-right">Reste cumulé</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {register.entries.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
-                      {formatDateShort(entry.date)}
-                    </td>
-                    <td className="py-2.5 pr-3 font-medium text-slate-900">
-                      {entry.label}
-                    </td>
-                    <td className="py-2.5 pr-3 text-right font-semibold text-rose-600">
-                      {entry.debit > 0 ? `- ${formatFcfa(entry.debit)}` : '—'}
-                    </td>
-                    <td className="py-2.5 pr-3 text-right font-semibold text-emerald-600">
-                      {entry.credit > 0 ? `+ ${formatFcfa(entry.credit)}` : '—'}
-                    </td>
-                    <td className="py-2.5 text-right font-bold text-slate-800">
-                      {formatFcfa(entry.runningBalance)}
-                    </td>
+          <>
+            {/* Vue cartes mobile */}
+            <div className="space-y-2.5 md:hidden">
+              {register.entries.map((entry) => {
+                const isCredit = entry.credit > 0;
+                return (
+                  <div
+                    key={entry.id}
+                    className="rounded-xl border border-slate-100 bg-slate-50/60 p-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-slate-900">
+                          {entry.label}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          {formatDateShort(entry.date)}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-lg px-2 py-1 text-xs font-black ${
+                          isCredit
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {isCredit
+                          ? `+ ${formatFcfa(entry.credit)}`
+                          : `- ${formatFcfa(entry.debit)}`}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between border-t border-slate-200/70 pt-1.5 text-[11px] text-slate-500">
+                      <span>Reste cumulé</span>
+                      <span className="font-bold text-slate-800">
+                        {formatFcfa(entry.runningBalance)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Vue tableau ordinateur */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                    <th className="py-2.5 pr-3">Date</th>
+                    <th className="py-2.5 pr-3">Opération</th>
+                    <th className="py-2.5 pr-3 text-right">Sorties (-)</th>
+                    <th className="py-2.5 pr-3 text-right">Entrées (+)</th>
+                    <th className="py-2.5 text-right">Reste cumulé</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {register.entries.map((entry) => (
+                    <tr key={entry.id} className="hover:bg-slate-50/70">
+                      <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
+                        {formatDateShort(entry.date)}
+                      </td>
+                      <td className="py-2.5 pr-3 font-medium text-slate-900">
+                        {entry.label}
+                      </td>
+                      <td className="py-2.5 pr-3 text-right font-semibold text-rose-600">
+                        {entry.debit > 0 ? `- ${formatFcfa(entry.debit)}` : '—'}
+                      </td>
+                      <td className="py-2.5 pr-3 text-right font-semibold text-emerald-600">
+                        {entry.credit > 0 ? `+ ${formatFcfa(entry.credit)}` : '—'}
+                      </td>
+                      <td className="py-2.5 text-right font-bold text-slate-800">
+                        {formatFcfa(entry.runningBalance)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </div>
