@@ -87,8 +87,8 @@ const SECONDARY_NAVIGATION_ITEMS = [
     sellerAccess: false,
   },
   {
-    name: "Registre & Résultat",
-    shortName: "Registre",
+    name: "Suivi financier",
+    shortName: "Finances",
     path: "/app/ledger",
     icon: Calculator,
     sellerAccess: false,
