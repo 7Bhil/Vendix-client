@@ -15,6 +15,7 @@ import SettingsPage from '../pages/settings/SettingsPage.jsx';
 import StockListPage from '../pages/stock/StockListPage.jsx';
 import StockMovementsPage from '../pages/stock/StockMovementsPage.jsx';
 import ExpensesListPage from '../pages/expenses/ExpensesListPage.jsx';
+import LedgerPage from '../pages/ledger/LedgerPage.jsx';
 import SupplierListPage from '../pages/suppliers/SupplierListPage.jsx';
 import SupplierDetailPage from '../pages/suppliers/SupplierDetailPage.jsx';
 import NewPurchasePage from '../pages/suppliers/NewPurchasePage.jsx';
@@ -69,6 +70,7 @@ export const appRoutes = [
 
 <Route
   key="collab-expenses-new" path="/app/expenses/new" element={withLayout(NewExpensePage)}/>,
+  <Route key="vendix-ledger" path="/app/ledger" element={withLayout(LedgerPage)}/>,
 
   // Collaborateur 3 : Fournisseurs & Achats (feature/suppliers-purchases)
   <Route key="collab-suppliers" path="/app/suppliers" element={withLayout(SupplierListPage)} />,
