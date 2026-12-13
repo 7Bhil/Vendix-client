@@ -18,6 +18,14 @@ const PERIODS = [
   { id: '12m', label: '12 mois' },
 ];
 
+const CURVE_LAYERS = [
+  { key: 'credit', label: 'Ventes (Entrées)', colorClass: 'text-emerald-500', dotClass: 'bg-emerald-500' },
+  { key: 'afterPurchases', label: 'Après achats', colorClass: 'text-sky-500', dotClass: 'bg-sky-500' },
+  { key: 'afterFixedCharges', label: 'Après charges fixes', colorClass: 'text-amber-500', dotClass: 'bg-amber-500' },
+  { key: 'result', label: 'Bénéfice final', colorClass: 'text-vendix-brand', dotClass: 'bg-vendix-brand' },
+  { key: 'debit', label: 'Total sorties', colorClass: 'text-rose-500', dotClass: 'bg-rose-500' },
+];
+
 const PERIODICITY_LABELS = {
   DAILY: 'Journalière',
   WEEKLY: 'Hebdomadaire',
@@ -50,36 +58,40 @@ function formatDateShort(iso) {
   }).format(date);
 }
 
-function ResultCurveChart({ series }) {
+function ResultCurveChart({ series, activeKeys, onToggleKey }) {
   const width = 640;
   const height = 220;
   const padX = 28;
   const padY = 20;
 
-  const { creditPath, debitPath, resultPath, zeroY } = useMemo(() => {
+  const { paths, zeroY } = useMemo(() => {
     if (!Array.isArray(series) || series.length === 0) {
-      return { creditPath: '', debitPath: '', resultPath: '', zeroY: height - padY };
+      return { paths: {}, zeroY: height - padY };
     }
 
-    const values = series.flatMap((p) => [p.credit, p.debit, p.result, 0]);
+    const keysToPlot = activeKeys.length > 0 ? activeKeys : ['result'];
+    const values = [
+      0,
+      ...series.flatMap((p) => keysToPlot.map((k) => Number(p[k]) || 0)),
+    ];
     const minVal = Math.min(...values);
     const maxVal = Math.max(...values, 1);
     const range = Math.max(maxVal - minVal, 1);
     const stepX = series.length > 1 ? (width - padX * 2) / (series.length - 1) : 0;
 
     const toY = (v) => padY + ((maxVal - v) / range) * (height - padY * 2);
-    const buildPath = (getter) =>
-      series
-        .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${(padX + idx * stepX).toFixed(1)} ${toY(getter(p)).toFixed(1)}`)
+    const built = {};
+    for (const key of keysToPlot) {
+      built[key] = series
+        .map(
+          (p, idx) =>
+            `${idx === 0 ? 'M' : 'L'} ${(padX + idx * stepX).toFixed(1)} ${toY(Number(p[key]) || 0).toFixed(1)}`,
+        )
         .join(' ');
+    }
 
-    return {
-      creditPath: buildPath((p) => p.credit),
-      debitPath: buildPath((p) => p.debit),
-      resultPath: buildPath((p) => p.result),
-      zeroY: toY(0),
-    };
-  }, [series]);
+    return { paths: built, zeroY: toY(0) };
+  }, [series, activeKeys]);
 
   if (!series || series.length === 0) {
     return (
@@ -90,42 +102,59 @@ function ResultCurveChart({ series }) {
   }
 
   return (
-    <div className="w-full overflow-x-auto">
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="h-52 w-full min-w-[320px]"
-        role="img"
-        aria-label="Diagramme d'évolution des produits, charges et du résultat net"
-      >
-        <line
-          x1={padX}
-          y1={zeroY}
-          x2={width - padX}
-          y2={zeroY}
-          stroke="currentColor"
-          strokeDasharray="4 4"
-          className="text-slate-200"
-        />
-        <path d={creditPath} fill="none" stroke="currentColor" strokeWidth="2.2" className="text-emerald-500" />
-        <path d={debitPath} fill="none" stroke="currentColor" strokeWidth="2.2" className="text-rose-500" />
-        <path d={resultPath} fill="none" stroke="currentColor" strokeWidth="2.6" className="text-vendix-brand" />
-      </svg>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+    <div className="w-full space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {CURVE_LAYERS.map((layer) => {
+          const active = activeKeys.includes(layer.key);
+          return (
+            <button
+              key={layer.key}
+              type="button"
+              onClick={() => onToggleKey(layer.key)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                active
+                  ? 'border-slate-300 bg-slate-900 text-white'
+                  : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
+              }`}
+            >
+              <span className={`h-2 w-2 rounded-full ${layer.dotClass}`} />
+              <span>{layer.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="overflow-x-auto">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="h-52 w-full min-w-[320px]"
+          role="img"
+          aria-label="Courbe d'évolution des ventes, sous-totaux après charges et bénéfice final"
+        >
+          <line
+            x1={padX}
+            y1={zeroY}
+            x2={width - padX}
+            y2={zeroY}
+            stroke="currentColor"
+            strokeDasharray="4 4"
+            className="text-slate-200"
+          />
+          {CURVE_LAYERS.filter((l) => paths[l.key]).map((layer) => (
+            <path
+              key={layer.key}
+              d={paths[layer.key]}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={layer.key === 'result' ? '2.8' : '2'}
+              className={layer.colorClass}
+            />
+          ))}
+        </svg>
+      </div>
+
+      <div className="flex items-center justify-between text-[11px] text-slate-400">
         <span>{series[0]?.date}</span>
-        <div className="flex items-center gap-4">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            Produits (Crédit)
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-rose-500" />
-            Charges (Débit)
-          </span>
-          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
-            <span className="h-2 w-2 rounded-full bg-vendix-brand" />
-            Résultat net
-          </span>
-        </div>
         <span>{series[series.length - 1]?.date}</span>
       </div>
     </div>
@@ -135,8 +164,23 @@ function ResultCurveChart({ series }) {
 export default function LedgerPage() {
   const [period, setPeriod] = useState('30d');
   const [filterType, setFilterType] = useState('ALL');
+  const [activeCurves, setActiveCurves] = useState([
+    'credit',
+    'afterPurchases',
+    'afterFixedCharges',
+    'result',
+  ]);
   const [register, setRegister] = useState({
     summary: { totalCredit: 0, totalDebit: 0, netResult: 0 },
+    waterfall: {
+      totalSales: 0,
+      totalPurchases: 0,
+      afterPurchases: 0,
+      totalFixedCharges: 0,
+      afterFixedCharges: 0,
+      totalOtherExpenses: 0,
+      finalBalance: 0,
+    },
     entries: [],
   });
   const [curve, setCurve] = useState([]);
@@ -167,8 +211,32 @@ export default function LedgerPage() {
 
       setRegister(
         regData?.summary
-          ? regData
-          : { summary: { totalCredit: 0, totalDebit: 0, netResult: 0 }, entries: [] },
+          ? {
+              summary: regData.summary,
+              waterfall: regData.waterfall ?? {
+                totalSales: regData.summary.totalCredit,
+                totalPurchases: 0,
+                afterPurchases: regData.summary.totalCredit,
+                totalFixedCharges: 0,
+                afterFixedCharges: regData.summary.totalCredit,
+                totalOtherExpenses: regData.summary.totalDebit,
+                finalBalance: regData.summary.netResult,
+              },
+              entries: Array.isArray(regData.entries) ? regData.entries : [],
+            }
+          : {
+              summary: { totalCredit: 0, totalDebit: 0, netResult: 0 },
+              waterfall: {
+                totalSales: 0,
+                totalPurchases: 0,
+                afterPurchases: 0,
+                totalFixedCharges: 0,
+                afterFixedCharges: 0,
+                totalOtherExpenses: 0,
+                finalBalance: 0,
+              },
+              entries: [],
+            },
       );
       setCurve(Array.isArray(curveData?.series) ? curveData.series : []);
       const list = Array.isArray(chargesData) ? chargesData : [];
@@ -177,7 +245,7 @@ export default function LedgerPage() {
         Object.fromEntries(list.map((c) => [c.id, String(c.default_amount ?? '')])),
       );
     } catch (err) {
-      setError(err?.message || 'Impossible de charger le registre financier.');
+      setError(err?.message || 'Impossible de charger le suivi financier.');
     } finally {
       setLoading(false);
     }
@@ -186,6 +254,15 @@ export default function LedgerPage() {
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  const toggleCurveKey = (key) => {
+    setActiveCurves((prev) => {
+      if (prev.includes(key)) {
+        return prev.length > 1 ? prev.filter((k) => k !== key) : prev;
+      }
+      return [...prev, key];
+    });
+  };
 
   const handleCreateCharge = async (event) => {
     event.preventDefault();
@@ -242,15 +319,17 @@ export default function LedgerPage() {
     }
   };
 
+  const wf = register.waterfall;
+
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">
-            Registre Débit / Crédit &amp; Charges
+            Suivi financier &amp; Charges
           </h1>
           <p className="text-xs text-slate-500">
-            Configurez vos charges périodiques et suivez la courbe de votre résultat net.
+            Suivez vos entrées, vos sorties, vos sous-totaux après chaque type de charge et votre bénéfice final.
           </p>
         </div>
 
@@ -281,11 +360,11 @@ export default function LedgerPage() {
         </div>
       )}
 
-      {/* 3 KPIs */}
+      {/* 3 KPIs simples */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Produits (Crédit)</span>
+            <span>Argent rentré (Ventes)</span>
             <ArrowDownLeft size={15} className="text-emerald-600" />
           </div>
           <p className="mt-2 text-lg font-black text-emerald-700">
@@ -295,7 +374,7 @@ export default function LedgerPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Charges (Débit)</span>
+            <span>Argent sorti (Charges &amp; Achats)</span>
             <ArrowUpRight size={15} className="text-rose-600" />
           </div>
           <p className="mt-2 text-lg font-black text-rose-700">
@@ -305,7 +384,7 @@ export default function LedgerPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Résultat net</span>
+            <span>Ce qu&apos;il vous reste (Bénéfice)</span>
             <TrendingUp size={15} className="text-vendix-brand" />
           </div>
           <p
@@ -318,12 +397,75 @@ export default function LedgerPage() {
         </div>
       </div>
 
-      {/* Courbe du résultat */}
+      {/* Sous-totaux par étape (Cascade claire) */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+        <h2 className="mb-3 text-sm font-bold text-slate-900">
+          Où passe votre argent ? (Sous-totaux par palier)
+        </h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
+              1. Ventes encaissées
+            </p>
+            <p className="mt-1 text-base font-black text-emerald-800">
+              {formatFcfa(wf.totalSales)}
+            </p>
+            <p className="mt-1 text-[11px] text-slate-500">Total des entrées</p>
+          </div>
+
+          <div className="rounded-xl border border-sky-100 bg-sky-50/50 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-sky-700">
+              2. Après achats stock
+            </p>
+            <p className="mt-1 text-base font-black text-sky-900">
+              {formatFcfa(wf.afterPurchases)}
+            </p>
+            <p className="mt-1 text-[11px] text-rose-600">
+              - {formatFcfa(wf.totalPurchases)} d&apos;achats
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-amber-100 bg-amber-50/50 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">
+              3. Après charges fixes
+            </p>
+            <p className="mt-1 text-base font-black text-amber-900">
+              {formatFcfa(wf.afterFixedCharges)}
+            </p>
+            <p className="mt-1 text-[11px] text-rose-600">
+              - {formatFcfa(wf.totalFixedCharges)} de charges fixes
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+              4. Bénéfice final
+            </p>
+            <p
+              className={`mt-1 text-base font-black ${
+                wf.finalBalance >= 0 ? 'text-vendix-brand' : 'text-rose-700'
+              }`}
+            >
+              {formatFcfa(wf.finalBalance)}
+            </p>
+            <p className="mt-1 text-[11px] text-rose-600">
+              - {formatFcfa(wf.totalOtherExpenses)} autres dépenses
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Courbe interactive des sous-totaux */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-slate-900">
-            Diagramme du résultat (Produits vs Charges)
-          </h2>
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">
+              Évolution de vos totaux dans le temps
+            </h2>
+            <p className="text-[11px] text-slate-500">
+              Cliquez sur un palier ci-dessous pour afficher ou masquer sa courbe.
+            </p>
+          </div>
           <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
             {PERIODS.map((p) => (
               <button
@@ -345,7 +487,11 @@ export default function LedgerPage() {
         {loading && curve.length === 0 ? (
           <div className="h-52 animate-pulse rounded-xl bg-slate-100" />
         ) : (
-          <ResultCurveChart series={curve} />
+          <ResultCurveChart
+            series={curve}
+            activeKeys={activeCurves}
+            onToggleKey={toggleCurveKey}
+          />
         )}
       </section>
 
@@ -354,7 +500,7 @@ export default function LedgerPage() {
         <div className="flex items-center gap-2">
           <CalendarClock size={17} className="text-vendix-brand" />
           <h2 className="text-sm font-bold text-slate-900">
-            Charges périodiques configurables
+            Mes charges fixes (périodiques)
           </h2>
         </div>
 
@@ -416,7 +562,7 @@ export default function LedgerPage() {
 
         {charges.length === 0 ? (
           <p className="py-4 text-center text-xs text-slate-500">
-            Aucune charge périodique configurée. Ajoutez vos charges fixes pour n&apos;avoir qu&apos;à modifier le montant à chaque échéance.
+            Aucune charge fixe configurée. Ajoutez vos charges régulières pour n&apos;avoir qu&apos;à ajuster le montant à chaque échéance.
           </p>
         ) : (
           <div className="divide-y divide-slate-100">
@@ -472,17 +618,17 @@ export default function LedgerPage() {
         )}
       </section>
 
-      {/* Registre Débit / Crédit */}
+      {/* Historique Entrées / Sorties */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-slate-900">
-            Registre Débit / Crédit
+            Historique des entrées et sorties
           </h2>
           <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
             {[
               { id: 'ALL', label: 'Tout' },
-              { id: 'CREDIT', label: 'Crédits (Produits)' },
-              { id: 'DEBIT', label: 'Débits (Charges)' },
+              { id: 'CREDIT', label: 'Entrées (Ventes)' },
+              { id: 'DEBIT', label: 'Sorties (Charges)' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -507,7 +653,7 @@ export default function LedgerPage() {
           </div>
         ) : register.entries.length === 0 ? (
           <p className="py-8 text-center text-xs text-slate-500">
-            Aucune écriture comptable enregistrée pour le moment.
+            Aucune opération enregistrée pour le moment.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -516,9 +662,9 @@ export default function LedgerPage() {
                 <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
                   <th className="py-2.5 pr-3">Date</th>
                   <th className="py-2.5 pr-3">Opération</th>
-                  <th className="py-2.5 pr-3 text-right">Débit (Charges)</th>
-                  <th className="py-2.5 pr-3 text-right">Crédit (Produits)</th>
-                  <th className="py-2.5 text-right">Solde</th>
+                  <th className="py-2.5 pr-3 text-right">Sorties (-)</th>
+                  <th className="py-2.5 pr-3 text-right">Entrées (+)</th>
+                  <th className="py-2.5 text-right">Reste cumulé</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
