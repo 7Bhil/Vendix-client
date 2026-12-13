@@ -87,6 +87,13 @@ const SECONDARY_NAVIGATION_ITEMS = [
     sellerAccess: false,
   },
   {
+    name: "Registre & Résultat",
+    shortName: "Registre",
+    path: "/app/ledger",
+    icon: Calculator,
+    sellerAccess: false,
+  },
+  {
     name: "Fournisseurs",
     shortName: "Fournisseurs",
     path: "/app/suppliers",

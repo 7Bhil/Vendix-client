@@ -477,3 +477,36 @@ export const notificationsService = {
     return api.delete('/notifications/push-subscribe', { endpoint });
   },
 };
+
+export const recurringChargesService = {
+  getAll() {
+    return api.get('/recurring-charges');
+  },
+  create(payload) {
+    return api.post('/recurring-charges', payload);
+  },
+  update(id, payload) {
+    return api.patch(`/recurring-charges/${id}`, payload);
+  },
+  record(id, amount) {
+    return api.post(`/recurring-charges/${id}/record`, amount !== undefined ? { amount } : {});
+  },
+  remove(id) {
+    return api.delete(`/recurring-charges/${id}`);
+  },
+};
+
+export const ledgerService = {
+  getRegister(params = {}) {
+    const query = new URLSearchParams();
+    if (params.startDate) query.set('startDate', params.startDate);
+    if (params.endDate) query.set('endDate', params.endDate);
+    if (params.type) query.set('type', params.type);
+    if (params.limit) query.set('limit', String(params.limit));
+    const qs = query.toString();
+    return api.get(`/ledger/register${qs ? `?${qs}` : ''}`);
+  },
+  getResultCurve(period = '30d') {
+    return api.get(`/ledger/result-curve?period=${encodeURIComponent(period)}`);
+  },
+};
